@@ -1,0 +1,3660 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GRIFE DECANTS" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>GRIFE DECANTS — ERP Empresarial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            carbon: '#111114',
+            surface: '#16161a',
+            surfaceHover: '#1d1d22',
+            borderGold: 'rgba(212, 175, 55, 0.24)',
+            borderBronze: 'rgba(180, 120, 60, 0.28)',
+            gold: {
+              300: '#ebd27d',
+              400: '#dfb94e',
+              500: '#d4af37',
+              600: '#b38d24',
+            },
+            bronze: {
+              300: '#d89b66',
+              400: '#c47d42',
+              500: '#a8642d',
+              600: '#7f491e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Barra de rolagem discreta em tom escuro/dourado */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e0e11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c2820;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f3dc8c 0%, #d4af37 52%, #b87333 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #dfb94e 0%, #c69524 55%, #9c6428 100%);
+      color: #09090b;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .bronze-badge {
+      background: rgba(180, 110, 50, 0.14);
+      border: 1px solid rgba(205, 133, 63, 0.35);
+      color: #e3a872;
+    }
+    .gold-badge {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      color: #ebd27d;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+      }
+      #print-receipt-area {
+        display: block !important;
+        color: #111111 !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 antialiased selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- Banner de Notificação / Mensagens do Sistema -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0 no-print"></div>
+
+  <!-- Overlay Mobile para Menu Lateral -->
+  <div id="mobile-drawer-backdrop" onclick="toggleMobileMenu(false)" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-40 hidden lg:hidden no-print"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- MENU LATERAL FIXO NO COMPUTADOR / ADAPTADO PARA CELULAR -->
+    <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-72 max-w-[85vw] bg-carbon border-r border-zinc-800/90 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div>
+        <!-- Cabeçalho da Marca -->
+        <div class="h-16 px-5 border-b border-zinc-800/90 flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-gold-400 via-gold-500 to-bronze-500 flex items-center justify-center text-obsidian font-bold text-sm shrink-0 shadow-sm">
+              GD
+            </div>
+            <div class="min-w-0">
+              <div id="sidebar-company-name" class="text-sm font-bold tracking-wider gold-gradient-text truncate">GRIFE DECANTS</div>
+              <div class="text-[11px] text-zinc-400 truncate">ERP • Decants 5ml &amp; 10ml</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileMenu(false)" class="lg:hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800" aria-label="Fechar menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Navegação dos 10 Módulos -->
+        <nav class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-8.5rem)]" aria-label="Menu principal">
+          <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>1. Dashboard</span>
+          </button>
+
+          <button type="button" data-nav="produtos" onclick="navigateTo('produtos')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+            <span>2. Cadastro de Produtos</span>
+          </button>
+
+          <button type="button" data-nav="lista-perfumes" onclick="navigateTo('lista-perfumes')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            <span>3. Lista de Perfumes</span>
+          </button>
+
+          <button type="button" data-nav="estoque" onclick="navigateTo('estoque')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span>4. Estoque</span>
+          </button>
+
+          <button type="button" data-nav="fracionamento" onclick="navigateTo('fracionamento')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M12 3v9m0 0l-3-3m3 3l3-3"/></svg>
+            <span>4. Fracionamento (5/10ml)</span>
+          </button>
+
+          <button type="button" data-nav="vendas" onclick="navigateTo('vendas')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span>5. Vendas (PDV)</span>
+          </button>
+
+          <button type="button" data-nav="clientes" onclick="navigateTo('clientes')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>6. Clientes</span>
+          </button>
+
+          <button type="button" data-nav="kits" onclick="navigateTo('kits')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+            <span>7. Kits Personalizados</span>
+          </button>
+
+          <button type="button" data-nav="financeiro" onclick="navigateTo('financeiro')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>8. Financeiro</span>
+          </button>
+
+          <button type="button" data-nav="relatorios" onclick="navigateTo('relatorios')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>9. Relatórios</span>
+          </button>
+
+          <button type="button" data-nav="configuracoes" onclick="navigateTo('configuracoes')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-gold-300 hover:bg-surfaceHover transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>10. Configurações</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Rodapé do Menu Lateral -->
+      <div class="p-3.5 border-t border-zinc-800/90 text-xs text-zinc-400 space-y-1">
+        <div class="flex items-center justify-between">
+          <span>Sincronização</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Ativo
+          </span>
+        </div>
+        <div class="text-[11px] text-zinc-500 truncate">Operador: <span id="sidebar-user" class="text-zinc-300">Gestor Principal</span></div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Barra Superior -->
+      <header class="no-print sticky top-0 z-30 h-16 bg-obsidian/90 backdrop-blur-md border-b border-zinc-800/80 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileMenu(true)" class="lg:hidden p-2 rounded-lg bg-surface border border-zinc-800 text-gold-400 hover:bg-surfaceHover" aria-label="Abrir menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-semibold text-white truncate">Dashboard Executivo</h1>
+            <p id="page-subtitle" class="text-xs text-zinc-400 hidden sm:block truncate">Visão consolidada de faturamento, custos reais e decants de 5 ml e 10 ml</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="header-date" class="hidden md:inline-block text-xs text-zinc-400 bg-surface border border-zinc-800/90 px-3 py-1.5 rounded-lg"></span>
+          <button type="button" onclick="navigateTo('vendas')" class="gold-btn text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Nova Venda</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO DINÂMICO DOS MÓDULOS -->
+      <main id="app-content" class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto space-y-6">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="view-dashboard" class="module-view space-y-6">
+          <!-- Indicadores Principais (4 KPIs essenciais) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-surface border border-borderGold rounded-xl p-5">
+              <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                <span>Faturamento Bruto</span>
+                <span class="gold-badge px-2 py-0.5 rounded-full text-[11px]">Vendas</span>
+              </div>
+              <div id="kpi-faturamento" class="text-2xl font-bold text-white">R$ 0,00</div>
+              <p id="kpi-faturamento-sub" class="text-xs text-zinc-400 mt-1.5">0 vendas confirmadas</p>
+            </div>
+
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+              <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                <span>Lucro Líquido Real</span>
+                <span class="gold-badge px-2 py-0.5 rounded-full text-[11px]">Margem</span>
+              </div>
+              <div id="kpi-lucro" class="text-2xl font-bold text-gold-400">R$ 0,00</div>
+              <p id="kpi-lucro-sub" class="text-xs text-zinc-400 mt-1.5">Após custos, taxas e despesas</p>
+            </div>
+
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+              <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                <span>Despesas Pagas</span>
+                <span class="bronze-badge px-2 py-0.5 rounded-full text-[11px]">Saídas</span>
+              </div>
+              <div id="kpi-despesas" class="text-2xl font-bold text-bronze-300">R$ 0,00</div>
+              <p id="kpi-despesas-sub" class="text-xs text-zinc-400 mt-1.5">Despesas operacionais quitadas</p>
+            </div>
+
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+              <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                <span>Alertas de Estoque</span>
+                <span class="bronze-badge px-2 py-0.5 rounded-full text-[11px]">Reposição</span>
+              </div>
+              <div id="kpi-estoque-baixo" class="text-2xl font-bold text-white">0</div>
+              <p id="kpi-estoque-baixo-sub" class="text-xs text-zinc-400 mt-1.5">Perfumes, frascos ou insumos críticos</p>
+            </div>
+          </div>
+
+          <!-- Gráfico de Desempenho Mensal + Estoque Baixo -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 bg-surface border border-zinc-800 rounded-xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-semibold text-white">Desempenho Mensal</h2>
+                  <p class="text-xs text-zinc-400">Faturamento, custo real de mercadoria/taxas e lucro líquido</p>
+                </div>
+                <span class="text-xs text-gold-400 bg-gold-500/10 border border-borderGold px-2.5 py-1 rounded-lg self-start sm:self-auto">Base em Reais (R$)</span>
+              </div>
+              <div class="relative h-64 sm:h-72 w-full">
+                <canvas id="chart-desempenho-mensal"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-base font-semibold text-white">Itens com Estoque Baixo</h2>
+                  <button type="button" onclick="navigateTo('estoque')" class="text-xs text-gold-400 hover:underline">Ver estoque</button>
+                </div>
+                <div id="dashboard-low-stock-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+              </div>
+              <div class="pt-3 mt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+                <span>Decants permitidos:</span>
+                <span class="text-gold-300 font-medium">Exclusivo 5 ml e 10 ml</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabela de Últimas Vendas no Dashboard -->
+          <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-semibold text-white">Últimas Vendas Confirmadas</h2>
+                <p class="text-xs text-zinc-400">Registro integrado com baixa de estoque e cálculo de lucro real</p>
+              </div>
+              <input id="dash-sales-search" type="text" oninput="renderDashboard()" placeholder="Filtrar por cliente, canal ou código..." class="w-full sm:w-72 bg-carbon border border-zinc-700/80 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                    <th class="py-3 px-3">Código</th>
+                    <th class="py-3 px-3">Data</th>
+                    <th class="py-3 px-3">Cliente</th>
+                    <th class="py-3 px-3">Canal</th>
+                    <th class="py-3 px-3 text-right">Total</th>
+                    <th class="py-3 px-3 text-right">Lucro Real</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-sales-tbody" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. CADASTRO DE PRODUTOS ==================== -->
+        <section id="view-produtos" class="module-view hidden space-y-5">
+          <div class="bg-surface border border-borderGold rounded-xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 id="product-form-title" class="text-base font-semibold text-white">Novo Perfume</h2>
+                <p class="text-xs text-zinc-400">Informe o volume, quanto pagou no frasco e a margem (100% padrão) para precificar 5 ml e 10 ml</p>
+              </div>
+              <button type="button" id="product-cancel-edit-btn" onclick="resetProductForm()" class="hidden text-xs text-zinc-400 hover:text-white border border-zinc-700 px-3 py-1 rounded-lg">Cancelar edição</button>
+            </div>
+
+            <form id="product-form" onsubmit="handleProductSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <input type="hidden" id="prod-id" />
+
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Nome do Perfume *</label>
+                <input id="prod-name" type="text" required placeholder="Ex: Khamrah" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Marca *</label>
+                <input id="prod-brand" type="text" required placeholder="Lattafa" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Categoria *</label>
+                <select id="prod-category" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                  <option value="Árabe">Árabe</option>
+                  <option value="Designer">Designer</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Concentração *</label>
+                <select id="prod-concentration" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                  <option value="EDP">EDP</option>
+                  <option value="Parfum">Parfum</option>
+                  <option value="EDT">EDT</option>
+                  <option value="EDC">EDC</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Volume Frasco (ml) *</label>
+                <input id="prod-volume" type="number" step="1" min="5" required placeholder="100" oninput="updateProductPricePreview()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Preço Pago Frasco (R$) *</label>
+                <input id="prod-cost" type="number" step="0.01" min="0" required placeholder="149.00" oninput="updateProductPricePreview()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-6 bg-carbon border border-zinc-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-4">
+                  <span>Valor/ml: <strong id="prev-cost-ml" class="text-white">R$ 0,00</strong></span>
+                  <span>5 ml (20x em 100ml) • Custo: <strong id="prev-cost-5" class="text-zinc-300">R$ 0,00</strong> → Venda (+100%): <strong id="prev-price-5" class="text-gold-400">R$ 0,00</strong></span>
+                  <span>10 ml (10x em 100ml) • Custo: <strong id="prev-cost-10" class="text-zinc-300">R$ 0,00</strong> → Venda (+100%): <strong id="prev-price-10" class="text-gold-400">R$ 0,00</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="text-zinc-400">Margem (%):</label>
+                  <input id="prod-margin" type="number" step="1" min="0" value="100" oninput="updateProductPricePreview()" class="w-16 bg-surface border border-zinc-700 rounded px-2 py-1 text-xs text-gold-300 font-semibold text-right focus:outline-none focus:border-gold-500" />
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80">
+                <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-300">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="prod-auto-fraction" type="checkbox" checked class="accent-amber-500 rounded" />
+                    <span>Fracionar automaticamente ao cadastrar:</span>
+                  </label>
+                  <select id="prod-auto-fraction-mode" class="bg-carbon border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500">
+                    <option value="5">Tudo em 5 ml (ex: 100ml = 20x 5ml)</option>
+                    <option value="10">Tudo em 10 ml (ex: 100ml = 10x 10ml)</option>
+                    <option value="50-50">Metade 5 ml / Metade 10 ml</option>
+                    <option value="none">Manter só no frasco original</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="gold-btn py-2 px-5 rounded-lg text-xs">Salvar Perfume</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Catálogo de Perfumes Cadastrados -->
+          <div class="bg-surface border border-zinc-800 rounded-xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-base font-semibold text-white">Catálogo de Perfumes</h3>
+                <p class="text-xs text-zinc-400">Clique no perfume ou nos botões de 5 ml / 10 ml para enviar direto para a caixinha de venda</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="navigateTo('lista-perfumes')" class="px-3 py-1.5 rounded-lg text-xs border border-borderGold text-gold-300 hover:bg-surfaceHover">Abrir Lista de Perfumes</button>
+                <select id="prod-filter-category" onchange="renderProducts()" class="bg-carbon border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500">
+                  <option value="">Todas categorias</option>
+                  <option value="Árabe">Árabe</option>
+                  <option value="Designer">Designer</option>
+                </select>
+                <input id="prod-search" type="text" oninput="renderProducts()" placeholder="Pesquisar perfume ou marca..." class="w-full sm:w-56 bg-carbon border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                    <th class="py-2.5 px-3">Perfume</th>
+                    <th class="py-2.5 px-3">Categoria / Conc.</th>
+                    <th class="py-2.5 px-3 text-right">Frasco / Pago</th>
+                    <th class="py-2.5 px-3 text-right">Venda 5ml / 10ml</th>
+                    <th class="py-2.5 px-3 text-right">Saldo 5 ml / 10 ml</th>
+                    <th class="py-2.5 px-3 text-right">Enviar p/ Venda &amp; Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== LISTA DE PERFUMES ==================== -->
+        <section id="view-lista-perfumes" class="module-view hidden space-y-5">
+          <div class="bg-surface border border-borderGold rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold text-white">Lista Geral de Perfumes Cadastrados</h2>
+                <p class="text-xs text-zinc-400">Todos os perfumes cadastrados aparecem automaticamente aqui com preços de 5 ml / 10 ml e saldo atual</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="perfume-list-counter" class="gold-badge text-xs px-2.5 py-1 rounded-full">0 perfumes</span>
+                <button type="button" onclick="navigateTo('produtos')" class="gold-btn px-3.5 py-1.5 rounded-lg text-xs">+ Novo Perfume</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="plist-search" type="text" oninput="renderPerfumeList()" placeholder="Buscar por nome ou marca do perfume..." class="bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+              <select id="plist-category" onchange="renderPerfumeList()" class="bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                <option value="">Todas as Categorias (Árabe e Designer)</option>
+                <option value="Árabe">Somente Árabes</option>
+                <option value="Designer">Somente Designers</option>
+              </select>
+              <select id="plist-availability" onchange="renderPerfumeList()" class="bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                <option value="">Todos os Perfumes</option>
+                <option value="available">Com Decants Prontos para Venda</option>
+                <option value="empty">Sem Decants Prontos</option>
+              </select>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                    <th class="py-2.5 px-3">#</th>
+                    <th class="py-2.5 px-3">Perfume / Marca</th>
+                    <th class="py-2.5 px-3">Categoria / Conc.</th>
+                    <th class="py-2.5 px-3 text-right">Frasco Original</th>
+                    <th class="py-2.5 px-3 text-right">Preço 5 ml</th>
+                    <th class="py-2.5 px-3 text-right">Preço 10 ml</th>
+                    <th class="py-2.5 px-3 text-right">Saldo Pronto</th>
+                    <th class="py-2.5 px-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="perfume-list-tbody" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. ESTOQUE ==================== -->
+        <section id="view-estoque" class="module-view hidden space-y-5">
+          <div class="bg-surface border border-zinc-800 rounded-xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div>
+                <h2 class="text-base font-semibold text-white">Perfumes Originais &amp; Decants Prontos</h2>
+                <p class="text-xs text-zinc-400">Volume restante nos frascos originais e saldo de decants de 5 ml e 10 ml (edite diretamente em cada campo)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="stock-perfume-search" type="text" oninput="renderStock()" placeholder="Filtrar perfume..." class="w-full sm:w-56 bg-carbon border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+                <button type="button" onclick="openAddStockModal()" class="gold-btn px-3.5 py-1.5 rounded-lg text-xs whitespace-nowrap">+ Adicionar Estoque</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                    <th class="py-2.5 px-3">Perfume</th>
+                    <th class="py-2.5 px-3 text-right">Ml Restante</th>
+                    <th class="py-2.5 px-3 text-right">Decants 5 ml</th>
+                    <th class="py-2.5 px-3 text-right">Decants 10 ml</th>
+                    <th class="py-2.5 px-3 text-right">Custo 5 ml / 10 ml (R$)</th>
+                    <th class="py-2.5 px-3 text-right">Venda 5 ml / 10 ml (R$)</th>
+                    <th class="py-2.5 px-3 text-right">Ações Rápidas</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-perfumes-tbody" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. FRACIONAMENTO ==================== -->
+        <section id="view-fracionamento" class="module-view hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-surface border border-borderGold rounded-xl p-5">
+              <h2 class="text-base font-semibold text-white mb-1">Produção de Decants (Exclusivamente 5 ml e 10 ml)</h2>
+              <p class="text-xs text-zinc-400 mb-4">Calcula automaticamente o consumo de ml do frasco original, frascos vazios, etiquetas e custo real unitário</p>
+
+              <form id="fraction-form" onsubmit="handleFractionSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Perfume Original *</label>
+                  <select id="frac-product-id" required onchange="updateFractionPreview()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500"></select>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Volume do Decant *</label>
+                  <select id="frac-size" required onchange="updateFractionPreview()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                    <option value="5">5 ml</option>
+                    <option value="10">10 ml</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Quantidade de Decants a Produzir *</label>
+                  <input id="frac-qty" type="number" min="1" step="1" required value="5" oninput="updateFractionPreview()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Insumo Complementar (Etiqueta / Embalagem)</label>
+                  <select id="frac-extra-supply-id" onchange="updateFractionPreview()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500"></select>
+                </div>
+
+                <div class="sm:col-span-2 bg-carbon border border-zinc-800 rounded-xl p-4 space-y-2 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Volume disponível no frasco original:</span>
+                    <span id="frac-avail-ml" class="font-medium text-white">0 ml</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Consumo total de essência:</span>
+                    <span id="frac-needed-ml" class="font-semibold text-gold-400">0 ml</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Frascos vazios necessários:</span>
+                    <span id="frac-bottles-info" class="font-medium text-white">0 un.</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-zinc-400">Custo total do lote produzido:</span>
+                    <span id="frac-total-cost" class="font-semibold text-gold-300">R$ 0,00</span>
+                  </div>
+                  <div class="flex justify-between pt-2 border-t border-zinc-800">
+                    <span class="text-zinc-300 font-medium">Custo unitário real do decant:</span>
+                    <span id="frac-unit-cost" class="font-bold text-white">R$ 0,00</span>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 flex justify-end">
+                  <button type="submit" class="gold-btn py-2.5 px-6 rounded-lg text-sm">Confirmar Fracionamento</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+              <h3 class="text-base font-semibold text-white mb-1">Histórico de Fracionamentos</h3>
+              <p class="text-xs text-zinc-400 mb-3">Lotes produzidos em 5 ml e 10 ml</p>
+              <div id="fraction-history-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. VENDAS (PDV) ==================== -->
+        <section id="view-vendas" class="module-view hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <!-- Seleção de Itens (Decants 5ml/10ml Prontos e Kits) -->
+            <div class="xl:col-span-2 bg-surface border border-zinc-800 rounded-xl p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-semibold text-white">Ponto de Venda (PDV)</h2>
+                  <p class="text-xs text-zinc-400">Apenas decants prontos de 5 ml ou 10 ml e kits com estoque disponível</p>
+                </div>
+                <input id="pos-search" type="text" oninput="renderPosCatalog()" placeholder="Pesquisar perfume, 5ml, 10ml ou kit..." class="w-full sm:w-64 bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+              </div>
+
+              <div id="pos-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[520px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Carrinho e Finalização -->
+            <div class="bg-surface border border-borderGold rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <h3 class="text-base font-semibold text-white border-b border-zinc-800 pb-2.5">Carrinho de Venda</h3>
+
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Cliente</label>
+                  <select id="pos-client-id" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500"></select>
+                </div>
+
+                <div id="pos-cart-items" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-sm">
+                  <p class="text-xs text-zinc-500 py-4 text-center">Nenhum item adicionado ao carrinho.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Desconto (R$)</label>
+                    <input id="pos-discount" type="number" step="0.01" min="0" value="0" oninput="renderPosCartTotals()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Modalidade de Frete</label>
+                    <select id="pos-shipping-mode" onchange="handleShippingModeChange()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                      <option value="Sem Frete (Retirada)">Sem Frete (Retirada)</option>
+                      <option value="Motoboy / Entrega Local">Motoboy / Entrega Local</option>
+                      <option value="Correios PAC">Correios PAC</option>
+                      <option value="Correios SEDEX">Correios SEDEX</option>
+                      <option value="Transportadora / Outro">Transportadora / Outro</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="pos-shipping-value-wrapper" class="hidden bg-carbon/80 border border-borderGold rounded-lg p-2.5 flex items-center justify-between gap-3">
+                  <label for="pos-shipping" class="text-xs text-gold-300 font-medium">Valor do Frete a Atribuir (R$):</label>
+                  <input id="pos-shipping" type="number" step="0.01" min="0" value="0" oninput="renderPosCartTotals()" class="w-28 bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-right font-semibold text-white focus:outline-none focus:border-gold-500" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Canal de Venda</label>
+                    <select id="pos-channel" onchange="renderPosCartTotals()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                      <option value="WhatsApp / Direto">WhatsApp / Direto</option>
+                      <option value="Instagram">Instagram</option>
+                      <option value="Site Próprio">Site Próprio</option>
+                      <option value="Marketplace">Marketplace</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Forma de Pagamento</label>
+                    <select id="pos-payment" onchange="renderPosCartTotals()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                      <option value="Pix">Pix</option>
+                      <option value="Cartão de Crédito">Cartão de Crédito</option>
+                      <option value="Cartão de Débito">Cartão de Débito</option>
+                      <option value="Dinheiro">Dinheiro</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="bg-carbon border border-zinc-800 rounded-xl p-3.5 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-zinc-400">
+                    <span>Subtotal itens:</span>
+                    <span id="pos-subtotal" class="text-white">R$ 0,00</span>
+                  </div>
+                  <div class="flex justify-between text-zinc-400">
+                    <span>Frete selecionado:</span>
+                    <span id="pos-shipping-summary" class="text-zinc-200">R$ 0,00 (Sem Frete)</span>
+                  </div>
+                  <div class="flex justify-between text-zinc-400">
+                    <span>Taxa estimada da plataforma/meio:</span>
+                    <span id="pos-fee" class="text-bronze-300">R$ 0,00</span>
+                  </div>
+                  <div class="flex justify-between text-sm font-bold text-white pt-1.5 border-t border-zinc-800">
+                    <span>Total da Venda:</span>
+                    <span id="pos-total" class="text-gold-400">R$ 0,00</span>
+                  </div>
+                  <div class="flex justify-between text-zinc-400">
+                    <span>Lucro líquido estimado:</span>
+                    <span id="pos-profit" class="text-emerald-400 font-medium">R$ 0,00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-2">
+                <button type="button" onclick="confirmSale()" class="gold-btn w-full py-3 px-4 rounded-lg text-sm">Concluir Venda</button>
+                <button type="button" onclick="clearCart()" class="w-full py-2 px-4 rounded-lg text-xs border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Limpar Carrinho</button>
+              </div>
+
+              <!-- Mensagem de Venda Concluída com opção para abrir o Recibo -->
+              <div id="sale-completed-banner" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-semibold text-emerald-300">Venda Concluída com Sucesso!</div>
+                    <div id="sale-completed-info" class="text-zinc-300 mt-0.5"></div>
+                  </div>
+                  <button type="button" onclick="hideSaleCompletedBanner()" class="text-zinc-400 hover:text-white">✕</button>
+                </div>
+                <button type="button" id="btn-open-last-receipt" onclick="openLastCompletedReceipt()" class="gold-btn w-full py-2 px-3 rounded-lg text-xs">Gerar / Ver Recibo da Venda</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Histórico de Vendas e Emissão de Recibo -->
+          <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-semibold text-white">Histórico de Vendas &amp; Recibos</h3>
+                <p class="text-xs text-zinc-400">Emita recibo de venda ou estorne/exclua registro com reversão de estoque</p>
+              </div>
+              <input id="sales-history-search" type="text" oninput="renderSalesHistory()" placeholder="Buscar por código, cliente ou pagamento..." class="w-full sm:w-72 bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                    <th class="py-3 px-3">Código</th>
+                    <th class="py-3 px-3">Data</th>
+                    <th class="py-3 px-3">Cliente</th>
+                    <th class="py-3 px-3">Pagamento</th>
+                    <th class="py-3 px-3 text-right">Total</th>
+                    <th class="py-3 px-3 text-right">Lucro Real</th>
+                    <th class="py-3 px-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-history-tbody" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. CLIENTES ==================== -->
+        <section id="view-clientes" class="module-view hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-surface border border-borderGold rounded-xl p-5">
+              <h2 id="client-form-title" class="text-base font-semibold text-white mb-1">Cadastrar Cliente</h2>
+              <p class="text-xs text-zinc-400 mb-4">Contato, preferência e acompanhamento do histórico de compras</p>
+              <form id="client-form" onsubmit="handleClientSubmit(event)" class="space-y-3">
+                <input type="hidden" id="cli-id" />
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Nome Completo *</label>
+                  <input id="cli-name" type="text" required placeholder="Ex: Mariana Almeida" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Telefone / WhatsApp *</label>
+                  <input id="cli-phone" type="text" required placeholder="(31) 99999-0000" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">E-mail / Cidade</label>
+                  <input id="cli-contact" type="text" placeholder="mariana@email.com • Belo Horizonte/MG" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Observações Olfativas</label>
+                  <input id="cli-notes" type="text" placeholder="Ex: Prefere amadeirados e baunilha" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <button type="submit" class="gold-btn flex-1 py-2.5 px-4 rounded-lg text-sm">Salvar Cliente</button>
+                  <button type="button" id="client-cancel-btn" onclick="resetClientForm()" class="hidden px-3 py-2.5 rounded-lg border border-zinc-700 text-xs text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-surface border border-zinc-800 rounded-xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-base font-semibold text-white">Base de Clientes</h3>
+                  <p class="text-xs text-zinc-400">Total comprado calculado automaticamente pelas vendas confirmadas</p>
+                </div>
+                <input id="client-search" type="text" oninput="renderClients()" placeholder="Buscar cliente ou telefone..." class="w-full sm:w-60 bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                      <th class="py-3 px-3">Cliente</th>
+                      <th class="py-3 px-3">Contato</th>
+                      <th class="py-3 px-3 text-right">Compras</th>
+                      <th class="py-3 px-3 text-right">Total Comprado</th>
+                      <th class="py-3 px-3 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clients-tbody" class="divide-y divide-zinc-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel de Histórico Individual do Cliente Selecionado -->
+          <div id="client-history-card" class="hidden bg-surface border border-borderGold rounded-xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 id="client-history-title" class="text-base font-semibold text-gold-300">Histórico de Compras</h3>
+                <p id="client-history-subtitle" class="text-xs text-zinc-400"></p>
+              </div>
+              <button type="button" onclick="document.getElementById('client-history-card').classList.add('hidden')" class="text-xs text-zinc-400 hover:text-white">Fechar</button>
+            </div>
+            <div id="client-history-body" class="space-y-2 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. KITS PERSONALIZADOS ==================== -->
+        <section id="view-kits" class="module-view hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-surface border border-borderGold rounded-xl p-5 space-y-4">
+              <div>
+                <h2 class="text-base font-semibold text-white">Criar Kit Personalizado</h2>
+                <p class="text-xs text-zinc-400">Composto exclusivamente por decants de 5 ml e 10 ml, com cálculo de custo e lucro</p>
+              </div>
+
+              <form id="kit-form" onsubmit="handleKitSubmit(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Nome do Kit *</label>
+                  <input id="kit-name" type="text" required placeholder="Ex: Kit Discovery Árabe 3x5ml" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+
+                <div class="bg-carbon border border-zinc-800 rounded-lg p-3 space-y-2.5">
+                  <div class="text-xs font-medium text-gold-300">Adicionar Decant ao Kit</div>
+                  <div>
+                    <select id="kit-item-product" class="w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold-500"></select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="kit-item-size" class="w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                      <option value="5">5 ml</option>
+                      <option value="10">10 ml</option>
+                    </select>
+                    <input id="kit-item-qty" type="number" min="1" value="1" class="w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <button type="button" onclick="addItemToKitDraft()" class="w-full py-2 px-3 rounded-lg border border-borderGold text-xs text-gold-300 hover:bg-surfaceHover">+ Incluir Decant no Kit</button>
+                </div>
+
+                <div id="kit-draft-items" class="space-y-1.5 text-xs"></div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Custo Embalagem Kit (R$)</label>
+                    <input id="kit-packaging-cost" type="number" step="0.01" min="0" value="0" oninput="updateKitSummary()" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Preço de Venda do Kit (R$) *</label>
+                    <input id="kit-price" type="number" step="0.01" min="0" required oninput="updateKitSummary()" placeholder="149.90" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                </div>
+
+                <div class="bg-carbon border border-zinc-800 rounded-lg p-3 text-xs space-y-1">
+                  <div class="flex justify-between text-zinc-400">
+                    <span>Custo real total do kit:</span>
+                    <span id="kit-total-cost" class="text-white font-semibold">R$ 0,00</span>
+                  </div>
+                  <div class="flex justify-between text-zinc-400">
+                    <span>Lucro estimado do kit:</span>
+                    <span id="kit-estimated-profit" class="text-gold-400 font-semibold">R$ 0,00</span>
+                  </div>
+                </div>
+
+                <button type="submit" class="gold-btn w-full py-2.5 px-4 rounded-lg text-sm">Salvar Kit</button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-surface border border-zinc-800 rounded-xl p-5">
+              <h3 class="text-base font-semibold text-white mb-1">Kits Cadastrados</h3>
+              <p class="text-xs text-zinc-400 mb-4">Disponibilidade calculada conforme os decants prontos de 5 ml e 10 ml em estoque</p>
+              <div id="kits-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. FINANCEIRO ==================== -->
+        <section id="view-financeiro" class="module-view hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Receitas Confirmadas</div>
+              <div id="fin-receitas" class="text-xl font-bold text-emerald-400 mt-1">R$ 0,00</div>
+            </div>
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Despesas Operacionais</div>
+              <div id="fin-despesas" class="text-xl font-bold text-bronze-300 mt-1">R$ 0,00</div>
+            </div>
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Contas a Receber</div>
+              <div id="fin-a-receber" class="text-xl font-bold text-gold-300 mt-1">R$ 0,00</div>
+            </div>
+            <div class="bg-surface border border-borderGold rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Lucro Líquido do Período</div>
+              <div id="fin-lucro-liquido" class="text-xl font-bold text-gold-400 mt-1">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-surface border border-borderGold rounded-xl p-5">
+              <h2 class="text-base font-semibold text-white mb-1">Lançar Conta / Movimentação</h2>
+              <p class="text-xs text-zinc-400 mb-4">Despesas operacionais, contas a pagar ou receitas avulsas</p>
+              <form id="finance-form" onsubmit="handleFinanceSubmit(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-zinc-300 mb-1">Descrição *</label>
+                  <input id="fin-desc" type="text" required placeholder="Ex: Anúncio Instagram / Embalagens" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Tipo *</label>
+                    <select id="fin-type" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                      <option value="Despesa">Despesa Operacional</option>
+                      <option value="Conta a Pagar">Conta a Pagar</option>
+                      <option value="Conta a Receber">Conta a Receber</option>
+                      <option value="Receita Extra">Receita Extra</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Status *</label>
+                    <select id="fin-status" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500">
+                      <option value="Pago">Pago / Liquidado</option>
+                      <option value="Pendente">Pendente</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Valor (R$) *</label>
+                    <input id="fin-amount" type="number" step="0.01" min="0.01" required placeholder="85.00" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Data *</label>
+                    <input id="fin-date" type="date" required class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                </div>
+                <button type="submit" class="gold-btn w-full py-2.5 px-4 rounded-lg text-sm">Registrar Lançamento</button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-surface border border-zinc-800 rounded-xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-base font-semibold text-white">Fluxo de Caixa &amp; Contas</h3>
+                  <p class="text-xs text-zinc-400">Filtre por tipo ou período para acompanhar entradas, saídas e pendências</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <select id="fin-filter-type" onchange="renderFinance()" class="bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                    <option value="">Todos os tipos</option>
+                    <option value="Venda">Vendas</option>
+                    <option value="Despesa">Despesas</option>
+                    <option value="Conta a Pagar">Contas a Pagar</option>
+                    <option value="Conta a Receber">Contas a Receber</option>
+                    <option value="Receita Extra">Receitas Extras</option>
+                  </select>
+                  <input id="fin-filter-month" type="month" onchange="renderFinance()" class="bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500" />
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                      <th class="py-3 px-3">Data</th>
+                      <th class="py-3 px-3">Descrição</th>
+                      <th class="py-3 px-3">Tipo</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3 text-right">Valor</th>
+                      <th class="py-3 px-3 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="finance-tbody" class="divide-y divide-zinc-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 9. RELATÓRIOS ==================== -->
+        <section id="view-relatorios" class="module-view hidden space-y-6">
+          <!-- Resumo Consolidado + Exportação PDF Limpo -->
+          <div class="bg-surface border border-borderGold rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-semibold text-white">Relatório Gerencial Consolidado</h2>
+              <p class="text-xs text-zinc-400">Controle de faturamento, lucro líquido, despesas e quantidade vendida/em estoque por perfume</p>
+            </div>
+            <button type="button" onclick="generateCleanJavaPdfReport()" class="gold-btn py-2.5 px-5 rounded-lg text-xs sm:text-sm shrink-0">Gerar PDF (Layout Limpo)</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Faturamento Total</div>
+              <div id="rep-kpi-faturamento" class="text-xl font-bold text-white mt-1">R$ 0,00</div>
+            </div>
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Lucro Líquido Real</div>
+              <div id="rep-kpi-lucro" class="text-xl font-bold text-gold-400 mt-1">R$ 0,00</div>
+            </div>
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Despesas Totais</div>
+              <div id="rep-kpi-despesas" class="text-xl font-bold text-bronze-300 mt-1">R$ 0,00</div>
+            </div>
+            <div class="bg-surface border border-zinc-800 rounded-xl p-4">
+              <div class="text-xs text-zinc-400">Total Decants Vendidos</div>
+              <div id="rep-kpi-qtd-total" class="text-xl font-bold text-emerald-400 mt-1">0 un.</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Produtos Mais Vendidos, Quantidade e Lucro por Perfume -->
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+              <h2 class="text-base font-semibold text-white mb-1">Controle por Perfume (Quantidade, Faturamento e Lucro)</h2>
+              <p class="text-xs text-zinc-400 mb-4">Resumo por fragrância cadastrada (vendidos e saldo atual em estoque)</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                      <th class="py-2.5 px-3">Perfume</th>
+                      <th class="py-2.5 px-3 text-right">Vendidos</th>
+                      <th class="py-2.5 px-3 text-right">Estoque</th>
+                      <th class="py-2.5 px-3 text-right">Faturamento</th>
+                      <th class="py-2.5 px-3 text-right">Lucro Real</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-perfumes-tbody" class="divide-y divide-zinc-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Vendas por Canal -->
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+              <h2 class="text-base font-semibold text-white mb-1">Vendas por Canal</h2>
+              <p class="text-xs text-zinc-400 mb-4">Distribuição de pedidos e faturamento entre canais</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                      <th class="py-2.5 px-3">Canal</th>
+                      <th class="py-2.5 px-3 text-right">Pedidos</th>
+                      <th class="py-2.5 px-3 text-right">Faturamento</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-channels-tbody" class="divide-y divide-zinc-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Histórico de Movimentações de Estoque -->
+          <div class="bg-surface border border-zinc-800 rounded-xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-semibold text-white">Histórico de Movimentações de Estoque</h2>
+                <p class="text-xs text-zinc-400">Auditoria completa de entradas, fracionamentos, vendas e ajustes</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="movements-search" type="text" oninput="renderReports()" placeholder="Filtrar movimentação..." class="w-full sm:w-56 bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-500" />
+                <button type="button" id="btn-clear-movements" onclick="requestClearMovements()" class="px-3 py-2 rounded-lg text-xs border border-red-500/40 text-red-300 hover:bg-red-500/10 whitespace-nowrap">Excluir Histórico</button>
+              </div>
+            </div>
+            <div id="clear-movements-confirm-bar" class="hidden mb-3 bg-red-950/40 border border-red-500/40 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-red-200">Tem certeza que deseja excluir todo o histórico de movimentações de estoque?</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="confirmClearMovements()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold">Confirmar Exclusão</button>
+                <button type="button" onclick="cancelClearMovements()" class="px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                    <th class="py-2.5 px-3">Data/Hora</th>
+                    <th class="py-2.5 px-3">Tipo</th>
+                    <th class="py-2.5 px-3">Item</th>
+                    <th class="py-2.5 px-3">Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody id="movements-tbody" class="divide-y divide-zinc-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 10. CONFIGURAÇÕES ==================== -->
+        <section id="view-configuracoes" class="module-view hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-surface border border-borderGold rounded-xl p-5">
+              <h2 class="text-base font-semibold text-white mb-1">Dados da Empresa, Taxas e Margens</h2>
+              <p class="text-xs text-zinc-400 mb-4">Parâmetros utilizados no PDV, cálculo de lucro real e sugestões de preço</p>
+
+              <form id="settings-form" onsubmit="handleSettingsSubmit(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Nome da Empresa *</label>
+                    <input id="cfg-company" type="text" required class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Usuário / Operador *</label>
+                    <input id="cfg-user" type="text" required class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">CNPJ / Contato</label>
+                    <input id="cfg-contact" type="text" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Margem Alvo Padrão (%)</label>
+                    <input id="cfg-margin" type="number" step="0.1" min="0" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Taxa Pix (%)</label>
+                    <input id="cfg-fee-pix" type="number" step="0.01" min="0" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Taxa Crédito (%)</label>
+                    <input id="cfg-fee-credit" type="number" step="0.01" min="0" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Taxa Débito / Canal (%)</label>
+                    <input id="cfg-fee-other" type="number" step="0.01" min="0" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Alerta Mínimo Essência (ml)</label>
+                    <input id="cfg-min-ml" type="number" min="5" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Alerta Mínimo Decants Prontos (un)</label>
+                    <input id="cfg-min-decants" type="number" min="1" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+                  </div>
+                </div>
+
+                <div class="bg-carbon border border-borderGold rounded-lg p-3 space-y-2">
+                  <label class="inline-flex items-center gap-2 text-xs text-gold-300 font-medium cursor-pointer">
+                    <input id="cfg-min-price-rule" type="checkbox" checked class="accent-amber-500 rounded" />
+                    <span>Regra de Piso: Decant calculado abaixo de R$ 25,00 passa automaticamente para R$ 29,90</span>
+                  </label>
+                </div>
+
+                <button type="submit" class="gold-btn py-2.5 px-5 rounded-lg text-sm">Salvar Configurações</button>
+              </form>
+            </div>
+
+            <!-- Backup, Restauração e Estrutura de Sincronização -->
+            <div class="bg-surface border border-zinc-800 rounded-xl p-5 space-y-4">
+              <div>
+                <h2 class="text-base font-semibold text-white">Backup, Restauração e Sincronização</h2>
+                <p class="text-xs text-zinc-400">Exporte todos os dados em JSON ou restaure um backup completo com segurança</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportBackup()" class="gold-btn py-2 px-4 rounded-lg text-xs">Exportar Backup (.json)</button>
+                <label class="cursor-pointer py-2 px-4 rounded-lg text-xs border border-borderGold text-gold-300 hover:bg-surfaceHover">
+                  <span>Restaurar Backup (.json)</span>
+                  <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="resetDemoData()" class="py-2 px-4 rounded-lg text-xs border border-red-500/40 text-red-300 hover:bg-red-500/10">Zerar Dados</button>
+              </div>
+
+              <div class="pt-3 border-t border-zinc-800 space-y-2">
+                <div class="text-xs font-semibold text-gold-300">Arquivos PWA / Hospedagem (Git &amp; Telemóvel)</div>
+                <p class="text-[11px] text-zinc-400">Baixe os arquivos prontos para subir no GitHub Pages, Vercel ou Netlify e instalar no telemóvel:</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="downloadPwaBundleFile('index.html')" class="px-3 py-1.5 rounded-lg text-xs bg-carbon border border-zinc-700 text-zinc-200 hover:border-gold-500">Baixar index.html</button>
+                  <button type="button" onclick="downloadPwaBundleFile('manifest.json')" class="px-3 py-1.5 rounded-lg text-xs bg-carbon border border-zinc-700 text-zinc-200 hover:border-gold-500">Baixar manifest.json</button>
+                  <button type="button" onclick="downloadPwaBundleFile('sw.js')" class="px-3 py-1.5 rounded-lg text-xs bg-carbon border border-zinc-700 text-zinc-200 hover:border-gold-500">Baixar sw.js</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Estoque -->
+  <div id="add-stock-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+    <div class="bg-surface border border-borderGold rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold gold-gradient-text">ADICIONAR MÚLTIPLOS ITENS AO ESTOQUE</h3>
+          <p class="text-xs text-zinc-400">Adicione um ou vários perfumes de uma só vez (frasco original em ml ou decants de 5 ml / 10 ml)</p>
+        </div>
+        <button type="button" onclick="closeAddStockModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="add-stock-form" onsubmit="handleAddStockSubmit(event)" class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-zinc-300 font-medium">Itens para entrada no estoque:</span>
+          <button type="button" onclick="addStockModalRow()" class="px-3 py-1.5 rounded-lg border border-borderGold text-gold-300 hover:bg-surfaceHover font-medium">+ Adicionar Outro Perfume</button>
+        </div>
+
+        <div id="add-stock-rows-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+        <div>
+          <label class="block text-zinc-300 mb-1">Observação / Lote Geral (opcional)</label>
+          <input id="add-stock-note" type="text" placeholder="Ex: Reposição fornecedor / Pedido #104" class="w-full bg-carbon border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-500" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-zinc-800">
+          <span id="add-stock-count-info" class="text-zinc-400">1 item selecionado</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAddStockModal()" class="px-3.5 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+            <button type="submit" class="gold-btn px-4 py-2 rounded-lg font-semibold">Confirmar Entradas</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Recibo de Venda -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+    <div class="bg-surface border border-borderGold rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold gold-gradient-text">RECIBO DE VENDA</h3>
+          <p id="receipt-code" class="text-xs text-zinc-400"></p>
+        </div>
+        <button type="button" onclick="closeReceiptModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <div id="receipt-content" class="text-xs space-y-2 text-zinc-300"></div>
+      <div class="flex flex-wrap gap-2 pt-3 border-t border-zinc-800">
+        <button type="button" onclick="copyReceiptText()" class="gold-btn flex-1 py-2 px-3 rounded-lg text-xs">Copiar Recibo (WhatsApp)</button>
+        <button type="button" onclick="downloadReceiptFile()" class="px-3 py-2 rounded-lg text-xs border border-borderGold text-gold-300 hover:bg-surfaceHover">Baixar Recibo</button>
+        <button type="button" onclick="printReceipt()" class="px-3 py-2 rounded-lg text-xs border border-zinc-700 text-zinc-200 hover:bg-zinc-800">Imprimir</button>
+        <button type="button" onclick="closeReceiptModal()" class="px-3 py-2 rounded-lg text-xs border border-zinc-700 text-zinc-400 hover:bg-zinc-800">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área dedicada à impressão -->
+  <div id="print-receipt-area" class="hidden p-6"></div>
+
+  <script>
+    /**
+     * GRIFE DECANTS — ERP Empresarial
+     * Regras centrais:
+     * - Decants exclusivamente de 5 ml e 10 ml.
+     * - Integração entre Produtos, Estoque, Fracionamento, Vendas (PDV), Clientes, Kits, Financeiro e Relatórios.
+     * - Não permite venda sem estoque disponível.
+     * - Baixa de estoque e lançamento financeiro ocorrem apenas na confirmação da venda.
+     * - Lucro calculado com base nos custos reais (essência + frasco + insumo + taxa + frete/desconto) sem duplicar custos.
+     */
+
+    const STORAGE_KEY = 'GRIFE_DECANTS_ERP_V2';
+    const ALLOWED_SIZES = [5, 10];
+
+    // Camada preparada para futura sincronização online
+    const SyncAdapter = {
+      async pushState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            ...state,
+            meta: {
+              ...(state.meta || {}),
+              lastSyncAt: new Date().toISOString(),
+              mode: 'local-first-ready'
+            }
+          }));
+          return { ok: true };
+        } catch (err) {
+          console.error('Erro ao salvar estado:', err);
+          return { ok: false, error: err };
+        }
+      },
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (err) {
+          console.error('Erro ao carregar estado:', err);
+          return null;
+        }
+      }
+    };
+
+    function createInitialState() {
+      return {
+        settings: {
+          companyName: 'GRIFE DECANTS',
+          userName: 'Gestor Principal',
+          contact: 'contato@grifedecants.com.br',
+          targetMargin: 100,
+          enableMinPriceRule: true,
+          minPriceThreshold: 25.00,
+          minPriceFloor: 29.90,
+          feePix: 0,
+          feeCredit: 3.99,
+          feeOther: 1.99,
+          minMlAlert: 25,
+          minDecantAlert: 5
+        },
+        products: [],
+        supplies: [
+          { id: 'sup-f5', name: 'Frasco Vidro Spray 5 ml', type: 'Frasco 5ml', quantity: 100, minQty: 15, unitCost: 2.50, updatedAt: new Date().toISOString() },
+          { id: 'sup-f10', name: 'Frasco Vidro Spray 10 ml', type: 'Frasco 10ml', quantity: 100, minQty: 15, unitCost: 3.00, updatedAt: new Date().toISOString() }
+        ],
+        fractions: [],
+        clients: [],
+        kits: [],
+        sales: [],
+        financeEntries: [],
+        movements: []
+      };
+    }
+
+    let appState = SyncAdapter.loadState() || createInitialState();
+    let cart = [];
+    let kitDraftItems = [];
+    let currentView = 'dashboard';
+    let performanceChart = null;
+    let activeReceiptSaleId = null;
+    let lastCompletedSaleId = null;
+
+    function persist() {
+      SyncAdapter.pushState(appState);
+    }
+
+    function formatBRL(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderColor = type === 'error'
+        ? 'border-red-500/50 text-red-200 bg-zinc-900/95'
+        : 'border-borderGold text-gold-200 bg-zinc-900/95';
+      toast.className = `pointer-events-auto border ${borderColor} rounded-xl px-4 py-3 text-xs sm:text-sm shadow-xl flex items-center justify-between gap-3`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span><button type="button" onclick="this.parentElement.remove()" class="text-zinc-400 hover:text-white">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    }
+
+    function logMovement(type, item, detail) {
+      appState.movements.unshift({
+        id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toLocaleString('pt-BR'),
+        type,
+        item,
+        detail
+      });
+      if (appState.movements.length > 300) {
+        appState.movements = appState.movements.slice(0, 300);
+      }
+    }
+
+    function toggleMobileMenu(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    const VIEW_META = {
+      dashboard: { title: 'Dashboard Executivo', subtitle: 'Visão consolidada de faturamento, custos reais e decants de 5 ml e 10 ml' },
+      produtos: { title: 'Cadastro de Produtos', subtitle: 'Perfumes árabes e designers, custos por ml e preços de 5 ml e 10 ml' },
+      'lista-perfumes': { title: 'Lista de Perfumes', subtitle: 'Relação completa de todos os perfumes cadastrados com preços e disponibilidade' },
+      estoque: { title: 'Controle de Estoque', subtitle: 'Ml restantes nos frascos originais, decants prontos e insumos' },
+      fracionamento: { title: 'Fracionamento de Decants', subtitle: 'Produção exclusiva em 5 ml e 10 ml com cálculo automático de custo' },
+      vendas: { title: 'Vendas — PDV & Recibos', subtitle: 'Venda apenas de itens em estoque com baixa automática e recibo' },
+      clientes: { title: 'Gestão de Clientes', subtitle: 'Cadastro, contato, histórico detalhado e total comprado' },
+      kits: { title: 'Kits Personalizados', subtitle: 'Montagem de kits com decants de 5 ml e 10 ml, custo e margem' },
+      financeiro: { title: 'Gestão Financeira', subtitle: 'Fluxo de caixa, contas a pagar/receber, despesas e lucro líquido' },
+      relatorios: { title: 'Relatórios Gerenciais', subtitle: 'Desempenho por perfume, canais de venda e auditoria de estoque' },
+      configuracoes: { title: 'Configurações do Sistema', subtitle: 'Dados da empresa, taxas, margens e backup JSON' }
+    };
+
+    function navigateTo(viewName) {
+      if (!VIEW_META[viewName]) return;
+      currentView = viewName;
+
+      document.querySelectorAll('.module-view').forEach(sec => sec.classList.add('hidden'));
+      const targetView = document.getElementById('view-' + viewName);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-surfaceHover', active);
+        btn.classList.toggle('text-gold-300', active);
+        btn.classList.toggle('border', active);
+        btn.classList.toggle('border-borderGold', active);
+      });
+
+      document.getElementById('page-title').textContent = VIEW_META[viewName].title;
+      document.getElementById('page-subtitle').textContent = VIEW_META[viewName].subtitle;
+
+      toggleMobileMenu(false);
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      syncHeaderAndSidebar();
+      switch (currentView) {
+        case 'dashboard': renderDashboard(); break;
+        case 'produtos': renderProducts(); break;
+        case 'lista-perfumes': renderPerfumeList(); break;
+        case 'estoque': renderStock(); break;
+        case 'fracionamento': populateFractionSelects(); updateFractionPreview(); renderFractionHistory(); break;
+        case 'vendas': populatePosClients(); renderPosCatalog(); renderPosCart(); renderSalesHistory(); break;
+        case 'clientes': renderClients(); break;
+        case 'kits': populateKitProductSelect(); renderKitDraft(); renderKitsList(); break;
+        case 'financeiro': renderFinance(); break;
+        case 'relatorios': renderReports(); break;
+        case 'configuracoes': loadSettingsForm(); break;
+      }
+    }
+
+    function syncHeaderAndSidebar() {
+      document.getElementById('sidebar-company-name').textContent = appState.settings.companyName || 'GRIFE DECANTS';
+      document.getElementById('sidebar-user').textContent = appState.settings.userName || 'Gestor Principal';
+      document.getElementById('header-date').textContent = new Date().toLocaleDateString('pt-BR', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      });
+    }
+
+    // ==================== CÁLCULOS FINANCEIROS E DE LUCRO REAL ====================
+    function calculateFinancialSummary() {
+      const salesRevenue = appState.sales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+      const salesCogs = appState.sales.reduce((acc, s) => acc + (Number(s.cogs) || 0), 0);
+      const salesFees = appState.sales.reduce((acc, s) => acc + (Number(s.fee) || 0), 0);
+
+      const extraRevenuesPaid = appState.financeEntries
+        .filter(e => e.type === 'Receita Extra' && e.status === 'Pago')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      const expensesPaid = appState.financeEntries
+        .filter(e => (e.type === 'Despesa' || e.type === 'Conta a Pagar') && e.status === 'Pago')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      const pendingReceivables = appState.financeEntries
+        .filter(e => e.type === 'Conta a Receber' && e.status === 'Pendente')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      const pendingPayables = appState.financeEntries
+        .filter(e => e.type === 'Conta a Pagar' && e.status === 'Pendente')
+        .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      // Evita contabilizar custos duas vezes:
+      // Cada venda já contém seu custo real de mercadoria (cogs) e taxa (fee);
+      // despesas operacionais pagas são descontadas no lucro líquido global.
+      const totalRevenue = salesRevenue + extraRevenuesPaid;
+      const netProfit = (salesRevenue - salesCogs - salesFees) + extraRevenuesPaid - expensesPaid;
+
+      return {
+        salesRevenue,
+        salesCogs,
+        salesFees,
+        extraRevenuesPaid,
+        totalRevenue,
+        expensesPaid,
+        pendingReceivables,
+        pendingPayables,
+        netProfit
+      };
+    }
+
+    function getLowStockItems() {
+      const minMl = Number(appState.settings.minMlAlert) || 25;
+      const minDec = Number(appState.settings.minDecantAlert) || 5;
+      const alerts = [];
+
+      appState.products.forEach(p => {
+        if ((Number(p.remainingMl) || 0) <= minMl) {
+          alerts.push({ name: `${p.name} (${p.brand})`, detail: `${p.remainingMl} ml restantes no frasco` });
+        }
+        if ((Number(p.decants5ml) || 0) <= minDec && (Number(p.decants10ml) || 0) <= minDec) {
+          alerts.push({ name: `Decants ${p.name}`, detail: `5ml: ${p.decants5ml} un. | 10ml: ${p.decants10ml} un.` });
+        }
+      });
+
+      appState.supplies.forEach(s => {
+        if ((Number(s.quantity) || 0) <= (Number(s.minQty) || 0)) {
+          alerts.push({ name: s.name, detail: `${s.quantity} un. (mín. ${s.minQty})` });
+        }
+      });
+
+      return alerts;
+    }
+
+    // ==================== 1. DASHBOARD ====================
+    function renderDashboard() {
+      const fin = calculateFinancialSummary();
+      const alerts = getLowStockItems();
+
+      document.getElementById('kpi-faturamento').textContent = formatBRL(fin.totalRevenue);
+      document.getElementById('kpi-faturamento-sub').textContent = `${appState.sales.length} venda(s) confirmada(s)`;
+
+      const lucroEl = document.getElementById('kpi-lucro');
+      lucroEl.textContent = formatBRL(fin.netProfit);
+      lucroEl.className = `text-2xl font-bold ${fin.netProfit >= 0 ? 'text-gold-400' : 'text-red-400'}`;
+
+      document.getElementById('kpi-despesas').textContent = formatBRL(fin.expensesPaid);
+      document.getElementById('kpi-despesas-sub').textContent = `A pagar pendente: ${formatBRL(fin.pendingPayables)}`;
+
+      document.getElementById('kpi-estoque-baixo').textContent = String(alerts.length);
+      document.getElementById('kpi-estoque-baixo-sub').textContent = alerts.length ? 'Requer atenção na reposição' : 'Níveis dentro do esperado';
+
+      const alertsContainer = document.getElementById('dashboard-low-stock-list');
+      if (!alerts.length) {
+        alertsContainer.innerHTML = `<div class="text-xs text-zinc-400 bg-carbon border border-zinc-800 rounded-lg p-3.5">Nenhum item em nível crítico no momento.</div>`;
+      } else {
+        alertsContainer.innerHTML = alerts.map(a => `
+          <div class="bg-carbon border border-borderBronze rounded-lg p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">${escapeHTML(a.name)}</div>
+              <div class="text-[11px] text-bronze-300">${escapeHTML(a.detail)}</div>
+            </div>
+            <span class="bronze-badge text-[10px] px-2 py-0.5 rounded-full shrink-0">Baixo</span>
+          </div>
+        `).join('');
+      }
+
+      // Tabela de últimas vendas
+      const search = (document.getElementById('dash-sales-search')?.value || '').trim().toLowerCase();
+      const filteredSales = appState.sales.filter(s => {
+        if (!search) return true;
+        return (
+          s.id.toLowerCase().includes(search) ||
+          (s.clientName || '').toLowerCase().includes(search) ||
+          (s.channel || '').toLowerCase().includes(search)
+        );
+      }).slice(0, 8);
+
+      const tbody = document.getElementById('dash-recent-sales-tbody');
+      if (!filteredSales.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-zinc-400 text-xs">Nenhuma venda encontrada.</td></tr>`;
+      } else {
+        tbody.innerHTML = filteredSales.map(s => `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-3 px-3 font-medium text-gold-300">${escapeHTML(s.id)}</td>
+            <td class="py-3 px-3 text-zinc-300">${escapeHTML(s.date)}</td>
+            <td class="py-3 px-3 text-white">${escapeHTML(s.clientName || 'Consumidor Final')}</td>
+            <td class="py-3 px-3 text-zinc-400">${escapeHTML(s.channel)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-white">${formatBRL(s.total)}</td>
+            <td class="py-3 px-3 text-right font-semibold ${s.netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}">${formatBRL(s.netProfit)}</td>
+          </tr>
+        `).join('');
+      }
+
+      renderPerformanceChart();
+    }
+
+    function renderPerformanceChart() {
+      const canvas = document.getElementById('chart-desempenho-mensal');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      // Agrupa por mês (YYYY-MM) dos últimos 6 meses com dados reais
+      const monthsMap = {};
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        monthsMap[key] = { label: d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }), revenue: 0, costs: 0, profit: 0 };
+      }
+
+      appState.sales.forEach(s => {
+        const key = (s.date || '').slice(0, 7);
+        if (!monthsMap[key]) return;
+        const rev = Number(s.total) || 0;
+        const cogsAndFee = (Number(s.cogs) || 0) + (Number(s.fee) || 0);
+        monthsMap[key].revenue += rev;
+        monthsMap[key].costs += cogsAndFee;
+        monthsMap[key].profit += (rev - cogsAndFee);
+      });
+
+      appState.financeEntries.forEach(e => {
+        if (e.status !== 'Pago') return;
+        const key = (e.date || '').slice(0, 7);
+        if (!monthsMap[key]) return;
+        const amt = Number(e.amount) || 0;
+        if (e.type === 'Receita Extra') {
+          monthsMap[key].revenue += amt;
+          monthsMap[key].profit += amt;
+        } else if (e.type === 'Despesa' || e.type === 'Conta a Pagar') {
+          monthsMap[key].costs += amt;
+          monthsMap[key].profit -= amt;
+        }
+      });
+
+      const labels = Object.values(monthsMap).map(m => m.label);
+      const revData = Object.values(monthsMap).map(m => Number(m.revenue.toFixed(2)));
+      const costData = Object.values(monthsMap).map(m => Number(m.costs.toFixed(2)));
+      const profitData = Object.values(monthsMap).map(m => Number(m.profit.toFixed(2)));
+
+      if (performanceChart) {
+        performanceChart.destroy();
+      }
+
+      performanceChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Faturamento',
+              data: revData,
+              backgroundColor: 'rgba(212, 175, 55, 0.85)',
+              borderRadius: 6
+            },
+            {
+              label: 'Custos & Despesas',
+              data: costData,
+              backgroundColor: 'rgba(180, 100, 45, 0.8)',
+              borderRadius: 6
+            },
+            {
+              label: 'Lucro Líquido',
+              data: profitData,
+              backgroundColor: 'rgba(52, 211, 153, 0.75)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#d4d4d8', font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#a1a1aa' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#a1a1aa' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+
+    // ==================== 2. CADASTRO DE PRODUTOS ====================
+    function getBottleCostForSize(sizeMl) {
+      const bottleType = Number(sizeMl) === 10 ? 'Frasco 10ml' : 'Frasco 5ml';
+      const sup = (appState.supplies || []).find(s => s.type === bottleType);
+      return sup ? (Number(sup.unitCost) || 0) : 0;
+    }
+
+    function applyMinDecantPriceRule(calculatedPrice) {
+      const enabled = appState.settings.enableMinPriceRule !== false;
+      const threshold = Number(appState.settings.minPriceThreshold) || 25.00;
+      const floor = Number(appState.settings.minPriceFloor) || 29.90;
+      if (enabled && calculatedPrice > 0 && calculatedPrice < threshold) {
+        return Number(floor.toFixed(2));
+      }
+      return Number(calculatedPrice.toFixed(2));
+    }
+
+    function computeProductPricing(volumeMl, originalCost, marginPercent) {
+      const vol = Math.max(1, Number(volumeMl) || 100);
+      const cost = Math.max(0, Number(originalCost) || 0);
+      const margin = Math.max(0, Number(marginPercent) ?? 100);
+
+      const costPerMl = cost / vol;
+      // Custo do líquido em 5 ml e 10 ml + custo do frasco vazio caso cadastrado
+      const unitCost5ml = Number(((costPerMl * 5) + getBottleCostForSize(5)).toFixed(2));
+      const unitCost10ml = Number(((costPerMl * 10) + getBottleCostForSize(10)).toFixed(2));
+
+      // Preço de venda = (valor do ml * 5 ou 10) + margem (padrão 100% = 2x), aplicando piso R$ 29,90 se < R$ 25,00
+      const factor = 1 + (margin / 100);
+      const rawPrice5ml = unitCost5ml * factor;
+      const rawPrice10ml = unitCost10ml * factor;
+
+      const price5ml = applyMinDecantPriceRule(rawPrice5ml);
+      const price10ml = applyMinDecantPriceRule(rawPrice10ml);
+
+      return { costPerMl, unitCost5ml, unitCost10ml, price5ml, price10ml };
+    }
+
+    function updateProductPricePreview() {
+      const vol = Number(document.getElementById('prod-volume')?.value) || 0;
+      const cost = Number(document.getElementById('prod-cost')?.value) || 0;
+      const margin = Number(document.getElementById('prod-margin')?.value) ?? 100;
+
+      if (vol <= 0) {
+        document.getElementById('prev-cost-ml').textContent = 'R$ 0,00';
+        document.getElementById('prev-cost-5').textContent = 'R$ 0,00';
+        document.getElementById('prev-price-5').textContent = 'R$ 0,00';
+        document.getElementById('prev-cost-10').textContent = 'R$ 0,00';
+        document.getElementById('prev-price-10').textContent = 'R$ 0,00';
+        return;
+      }
+
+      const calc = computeProductPricing(vol, cost, margin);
+      document.getElementById('prev-cost-ml').textContent = formatBRL(calc.costPerMl);
+      document.getElementById('prev-cost-5').textContent = formatBRL(calc.unitCost5ml);
+      document.getElementById('prev-price-5').textContent = formatBRL(calc.price5ml);
+      document.getElementById('prev-cost-10').textContent = formatBRL(calc.unitCost10ml);
+      document.getElementById('prev-price-10').textContent = formatBRL(calc.price10ml);
+    }
+
+    function applyAutoFractionOnProduct(prod, mode) {
+      if (!prod || mode === 'none') return;
+      let availMl = Number(prod.remainingMl) || 0;
+      if (availMl < 5) return;
+
+      let qty5 = 0;
+      let qty10 = 0;
+
+      if (mode === '5') {
+        qty5 = Math.floor(availMl / 5);
+        availMl -= qty5 * 5;
+      } else if (mode === '10') {
+        qty10 = Math.floor(availMl / 10);
+        availMl -= qty10 * 10;
+      } else if (mode === '50-50') {
+        const halfMl = Math.floor(availMl / 2);
+        qty10 = Math.floor(halfMl / 10);
+        availMl -= qty10 * 10;
+        qty5 = Math.floor(availMl / 5);
+        availMl -= qty5 * 5;
+      }
+
+      prod.remainingMl = availMl;
+      prod.decants5ml = (Number(prod.decants5ml) || 0) + qty5;
+      prod.decants10ml = (Number(prod.decants10ml) || 0) + qty10;
+
+      const today = new Date().toISOString().slice(0, 10);
+      if (qty5 > 0) {
+        appState.fractions.unshift({
+          id: 'frc-' + Date.now() + '-5',
+          date: today,
+          productId: prod.id,
+          productName: `${prod.name} (${prod.brand})`,
+          sizeMl: 5,
+          qty: qty5,
+          consumedMl: qty5 * 5,
+          totalCost: Number(((Number(prod.unitCost5ml) || 0) * qty5).toFixed(2)),
+          unitCost: Number(prod.unitCost5ml) || 0
+        });
+        logMovement('Fracionamento Auto', `${prod.name} — 5 ml`, `Fracionamento automático: +${qty5} decants de 5 ml`);
+      }
+      if (qty10 > 0) {
+        appState.fractions.unshift({
+          id: 'frc-' + Date.now() + '-10',
+          date: today,
+          productId: prod.id,
+          productName: `${prod.name} (${prod.brand})`,
+          sizeMl: 10,
+          qty: qty10,
+          consumedMl: qty10 * 10,
+          totalCost: Number(((Number(prod.unitCost10ml) || 0) * qty10).toFixed(2)),
+          unitCost: Number(prod.unitCost10ml) || 0
+        });
+        logMovement('Fracionamento Auto', `${prod.name} — 10 ml`, `Fracionamento automático: +${qty10} decants de 10 ml`);
+      }
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const brand = document.getElementById('prod-brand').value.trim();
+      const category = document.getElementById('prod-category').value;
+      const concentration = document.getElementById('prod-concentration').value;
+      const originalVolumeMl = Number(document.getElementById('prod-volume').value);
+      const originalCost = Number(document.getElementById('prod-cost').value) || 0;
+      const margin = Number(document.getElementById('prod-margin').value) ?? 100;
+      const autoFrac = document.getElementById('prod-auto-fraction')?.checked;
+      const autoMode = autoFrac ? (document.getElementById('prod-auto-fraction-mode')?.value || '5') : 'none';
+
+      const pricing = computeProductPricing(originalVolumeMl, originalCost, margin);
+
+      if (id) {
+        const idx = appState.products.findIndex(p => p.id === id);
+        if (idx === -1) return;
+        appState.products[idx] = {
+          ...appState.products[idx],
+          name,
+          brand,
+          category,
+          concentration,
+          originalVolumeMl,
+          originalCost,
+          unitCost5ml: pricing.unitCost5ml,
+          unitCost10ml: pricing.unitCost10ml,
+          price5ml: pricing.price5ml,
+          price10ml: pricing.price10ml,
+          updatedAt: new Date().toISOString()
+        };
+        logMovement('Edição', `${name} (${brand})`, 'Dados e precificação do perfume atualizados');
+        showToast('Perfume atualizado com sucesso.');
+      } else {
+        const newProd = {
+          id: 'prd-' + Date.now(),
+          name,
+          brand,
+          category,
+          concentration,
+          originalVolumeMl,
+          originalCost,
+          remainingMl: originalVolumeMl,
+          decants5ml: 0,
+          decants10ml: 0,
+          unitCost5ml: pricing.unitCost5ml,
+          unitCost10ml: pricing.unitCost10ml,
+          price5ml: pricing.price5ml,
+          price10ml: pricing.price10ml,
+          supplier: '',
+          purchaseInfo: '',
+          updatedAt: new Date().toISOString()
+        };
+        applyAutoFractionOnProduct(newProd, autoMode);
+        appState.products.unshift(newProd);
+        logMovement('Cadastro', `${name} (${brand})`, `Perfume cadastrado (${originalVolumeMl} ml • Pago: ${formatBRL(originalCost)})`);
+        showToast(`Perfume cadastrado! 5ml: ${formatBRL(pricing.price5ml)} | 10ml: ${formatBRL(pricing.price10ml)}`);
+      }
+
+      persist();
+      resetProductForm();
+      renderProducts();
+      renderPerfumeList();
+    }
+
+    function editProduct(id) {
+      const p = appState.products.find(item => item.id === id);
+      if (!p) return;
+      navigateTo('produtos');
+      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-brand').value = p.brand;
+      document.getElementById('prod-category').value = p.category;
+      document.getElementById('prod-concentration').value = p.concentration;
+      document.getElementById('prod-volume').value = p.originalVolumeMl;
+      document.getElementById('prod-cost').value = p.originalCost || 0;
+      updateProductPricePreview();
+
+      document.getElementById('product-form-title').textContent = `Editando Perfume: ${p.name}`;
+      document.getElementById('product-cancel-edit-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('prod-id').value = '';
+      document.getElementById('prod-margin').value = '100';
+      document.getElementById('product-form-title').textContent = 'Novo Perfume';
+      document.getElementById('product-cancel-edit-btn').classList.add('hidden');
+      updateProductPricePreview();
+    }
+
+    function deleteProduct(id) {
+      const p = appState.products.find(item => item.id === id);
+      if (!p) return;
+      appState.products = appState.products.filter(item => item.id !== id);
+      logMovement('Exclusão', `${p.name} (${p.brand})`, 'Perfume removido do catálogo');
+      persist();
+      renderProducts();
+      renderPerfumeList();
+      showToast('Perfume removido.');
+    }
+
+    function renderPerfumeList() {
+      const q = (document.getElementById('plist-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('plist-category')?.value || '';
+      const avail = document.getElementById('plist-availability')?.value || '';
+
+      const list = appState.products.filter(p => {
+        if (cat && p.category !== cat) return false;
+        const totalDecants = (Number(p.decants5ml) || 0) + (Number(p.decants10ml) || 0);
+        if (avail === 'available' && totalDecants <= 0) return false;
+        if (avail === 'empty' && totalDecants > 0) return false;
+        if (!q) return true;
+        return (
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.brand || '').toLowerCase().includes(q)
+        );
+      });
+
+      const counterEl = document.getElementById('perfume-list-counter');
+      if (counterEl) {
+        counterEl.textContent = `${list.length} ${list.length === 1 ? 'perfume' : 'perfumes'}`;
+      }
+
+      const tbody = document.getElementById('perfume-list-tbody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-zinc-400 text-xs">Nenhum perfume encontrado na lista. Cadastre um novo produto para ele aparecer aqui automaticamente.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((p, idx) => {
+        const badgeClass = p.category === 'Árabe' ? 'gold-badge' : 'bronze-badge';
+        return `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-3 px-3 text-xs text-zinc-500 font-medium">${idx + 1}</td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-white">${escapeHTML(p.name)}</div>
+              <div class="text-xs text-zinc-400">${escapeHTML(p.brand)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="${badgeClass} text-xs px-2 py-0.5 rounded-full">${escapeHTML(p.category)}</span>
+              <span class="text-xs text-zinc-400 ml-1">${escapeHTML(p.concentration)}</span>
+            </td>
+            <td class="py-3 px-3 text-right text-xs text-zinc-300">
+              ${p.remainingMl} ml / ${p.originalVolumeMl} ml<br>
+              <span class="text-zinc-500">Pago: ${formatBRL(p.originalCost)}</span>
+            </td>
+            <td class="py-3 px-3 text-right font-semibold text-emerald-400 text-xs">${formatBRL(p.price5ml)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-emerald-400 text-xs">${formatBRL(p.price10ml)}</td>
+            <td class="py-3 px-3 text-right text-xs text-zinc-300">
+              <span class="text-gold-300 font-semibold">${p.decants5ml}</span> (5ml) •
+              <span class="text-gold-300 font-semibold">${p.decants10ml}</span> (10ml)
+            </td>
+            <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick="sendCatalogProductToPos('${p.id}', 5)" class="px-2 py-1 rounded text-xs gold-btn">+ 5ml</button>
+              <button type="button" onclick="sendCatalogProductToPos('${p.id}', 10)" class="px-2 py-1 rounded text-xs border border-borderGold text-gold-300 hover:bg-surfaceHover">+ 10ml</button>
+              <button type="button" onclick="editProduct('${p.id}')" class="text-xs text-zinc-300 hover:underline pl-1">Editar</button>
+              <button type="button" onclick="deleteProduct('${p.id}')" class="text-xs text-red-400 hover:underline">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 3. ESTOQUE ====================
+    function updateStockField(productId, field, rawValue) {
+      const p = appState.products.find(item => item.id === productId);
+      if (!p) return;
+      const val = Math.max(0, Number(rawValue) || 0);
+      p[field] = val;
+      p.updatedAt = new Date().toISOString();
+      logMovement('Edição Estoque', `${p.name} (${p.brand})`, `Campo ${field} atualizado para ${val}`);
+      persist();
+      showToast('Estoque atualizado.');
+    }
+
+    function adjustOriginalMl(productId, deltaMl) {
+      const p = appState.products.find(item => item.id === productId);
+      if (!p) return;
+      const nextMl = (Number(p.remainingMl) || 0) + deltaMl;
+      if (nextMl < 0) {
+        showToast('Volume em ml não pode ficar negativo.', 'error');
+        return;
+      }
+      p.remainingMl = nextMl;
+      logMovement('Ajuste Estoque', `${p.name} (${p.brand})`, `${deltaMl >= 0 ? '+' : ''}${deltaMl} ml no frasco original`);
+      persist();
+      renderStock();
+      showToast('Estoque de ml atualizado.');
+    }
+
+    function openAddStockModal(preselectedProductId = '') {
+      const container = document.getElementById('add-stock-rows-container');
+      container.innerHTML = '';
+      document.getElementById('add-stock-note').value = '';
+
+      addStockModalRow(preselectedProductId);
+
+      const modal = document.getElementById('add-stock-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function addStockModalRow(preselectedProductId = '') {
+      const container = document.getElementById('add-stock-rows-container');
+      if (!container) return;
+
+      const defaultToNew = !preselectedProductId;
+      const optionsHtml = `
+        <option value="__NEW__" ${defaultToNew ? 'selected' : ''}>+ Cadastrar Novo Perfume (em branco)</option>
+        ${appState.products.map(p =>
+          `<option value="${p.id}" ${!defaultToNew && p.id === preselectedProductId ? 'selected' : ''}>${escapeHTML(p.name)} (${escapeHTML(p.brand)}) — Atual: ${p.remainingMl}ml | 5ml: ${p.decants5ml} | 10ml: ${p.decants10ml}</option>`
+        ).join('')}
+      `;
+
+      const row = document.createElement('div');
+      row.className = 'add-stock-row bg-carbon border border-zinc-800 rounded-xl p-3 space-y-2.5';
+      row.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <div class="sm:col-span-6">
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Perfume (Novo em Branco ou Existente)</label>
+            <select onchange="onStockRowProductChange(this)" class="row-prod w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500">
+              ${optionsHtml}
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Entrada em</label>
+            <select onchange="onStockRowTypeChange(this)" class="row-type w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500">
+              <option value="ml">Frasco (ml)</option>
+              <option value="5ml">Decants 5 ml</option>
+              <option value="10ml">Decants 10 ml</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="row-qty-label block text-[10px] text-zinc-400 mb-0.5">Qtd (ml)</label>
+            <input type="number" min="1" step="1" required placeholder="Ex: 100" value="" class="row-qty w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-gold-500" />
+          </div>
+          <div class="sm:col-span-1 flex justify-end sm:pt-3.5">
+            <button type="button" onclick="removeStockModalRow(this)" title="Remover linha" class="px-2 py-1.5 rounded-lg text-red-400 hover:bg-red-500/10 text-xs">✕</button>
+          </div>
+        </div>
+
+        <div class="row-new-fields pt-2 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-6 gap-2" style="display: ${defaultToNew ? 'grid' : 'none'};">
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-gold-300 mb-0.5">Nome do Novo Perfume *</label>
+            <input type="text" placeholder="Digite o nome..." value="" class="row-new-name w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gold-300 mb-0.5">Marca *</label>
+            <input type="text" placeholder="Digite a marca..." value="" class="row-new-brand w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Categoria</label>
+            <select class="row-new-cat w-full bg-surface border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500">
+              <option value="Árabe">Árabe</option>
+              <option value="Designer">Designer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Conc.</label>
+            <select class="row-new-conc w-full bg-surface border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500">
+              <option value="EDP">EDP</option>
+              <option value="Parfum">Parfum</option>
+              <option value="EDT">EDT</option>
+              <option value="EDC">EDC</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-gold-300 mb-0.5">Pago Frasco (R$) *</label>
+            <input type="number" step="0.01" min="0" placeholder="0,00" value="" class="row-new-cost w-full bg-surface border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-gold-500" />
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+      updateAddStockRowsCount();
+    }
+
+    function onStockRowProductChange(selectEl) {
+      const row = selectEl.closest('.add-stock-row');
+      if (!row) return;
+      const newFields = row.querySelector('.row-new-fields');
+      if (!newFields) return;
+      if (selectEl.value === '__NEW__') {
+        newFields.style.display = 'grid';
+      } else {
+        newFields.style.display = 'none';
+      }
+    }
+
+    function onStockRowTypeChange(selectEl) {
+      const row = selectEl.closest('.add-stock-row');
+      if (!row) return;
+      const lbl = row.querySelector('.row-qty-label');
+      const inp = row.querySelector('.row-qty');
+      if (selectEl.value === 'ml') {
+        lbl.textContent = 'Qtd (ml)';
+        inp.placeholder = 'Ex: 100';
+      } else {
+        lbl.textContent = 'Qtd (un.)';
+        inp.placeholder = 'Ex: 10';
+      }
+    }
+
+    function onStockRowTypeChange(selectEl) {
+      const row = selectEl.closest('.add-stock-row');
+      if (!row) return;
+      const lbl = row.querySelector('.row-qty-label');
+      const inp = row.querySelector('.row-qty');
+      if (selectEl.value === 'ml') {
+        lbl.textContent = 'Qtd (ml)';
+        inp.value = '100';
+      } else {
+        lbl.textContent = 'Qtd (un.)';
+        inp.value = '10';
+      }
+    }
+
+    function removeStockModalRow(btn) {
+      const container = document.getElementById('add-stock-rows-container');
+      const rows = container?.querySelectorAll('.add-stock-row') || [];
+      if (rows.length <= 1) {
+        showToast('Mantenha pelo menos um perfume na lista.', 'error');
+        return;
+      }
+      btn.closest('.add-stock-row')?.remove();
+      updateAddStockRowsCount();
+    }
+
+    function updateAddStockRowsCount() {
+      const count = document.querySelectorAll('#add-stock-rows-container .add-stock-row').length;
+      const infoEl = document.getElementById('add-stock-count-info');
+      if (infoEl) {
+        infoEl.textContent = `${count} ${count === 1 ? 'item na lista' : 'itens na lista'}`;
+      }
+    }
+
+    function closeAddStockModal() {
+      const modal = document.getElementById('add-stock-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddStockSubmit(e) {
+      e.preventDefault();
+      const rows = Array.from(document.querySelectorAll('#add-stock-rows-container .add-stock-row'));
+      const note = document.getElementById('add-stock-note').value.trim();
+
+      if (!rows.length) {
+        showToast('Adicione pelo menos um perfume.', 'error');
+        return;
+      }
+
+      // Valida antes de processar se alguma linha de novo perfume está sem nome ou marca
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const prodVal = row.querySelector('.row-prod')?.value;
+        if (prodVal === '__NEW__') {
+          const newName = (row.querySelector('.row-new-name')?.value || '').trim();
+          const newBrand = (row.querySelector('.row-new-brand')?.value || '').trim();
+          if (!newName || !newBrand) {
+            showToast(`Linha ${i + 1}: informe o Nome e a Marca do novo perfume.`, 'error');
+            return;
+          }
+        }
+      }
+
+      let processedCount = 0;
+      rows.forEach((row, index) => {
+        const prodVal = row.querySelector('.row-prod')?.value;
+        const type = row.querySelector('.row-type')?.value;
+        const qty = Math.max(1, parseInt(row.querySelector('.row-qty')?.value || '0', 10));
+        if (qty <= 0) return;
+
+        let p = null;
+        if (prodVal === '__NEW__') {
+          const newName = (row.querySelector('.row-new-name')?.value || '').trim();
+          const newBrand = (row.querySelector('.row-new-brand')?.value || '').trim();
+          const newCat = row.querySelector('.row-new-cat')?.value || 'Árabe';
+          const newConc = row.querySelector('.row-new-conc')?.value || 'EDP';
+          const newCost = Math.max(0, Number(row.querySelector('.row-new-cost')?.value) || 0);
+          const baseVol = type === 'ml' ? qty : (type === '5ml' ? qty * 5 : qty * 10);
+          const margin = Number(appState.settings.targetMargin) || 100;
+          const pricing = computeProductPricing(baseVol, newCost, margin);
+
+          p = {
+            id: 'prd-' + Date.now() + '-' + index,
+            name: newName,
+            brand: newBrand,
+            category: newCat,
+            concentration: newConc,
+            originalVolumeMl: baseVol,
+            originalCost: newCost,
+            remainingMl: 0,
+            decants5ml: 0,
+            decants10ml: 0,
+            unitCost5ml: pricing.unitCost5ml,
+            unitCost10ml: pricing.unitCost10ml,
+            price5ml: pricing.price5ml,
+            price10ml: pricing.price10ml,
+            supplier: '',
+            purchaseInfo: note,
+            updatedAt: new Date().toISOString()
+          };
+          appState.products.unshift(p);
+          logMovement('Cadastro', `${p.name} (${p.brand})`, `Cadastrado via entrada em lote (${baseVol} ml • Pago: ${formatBRL(newCost)})`);
+        } else {
+          p = appState.products.find(item => item.id === prodVal);
+        }
+
+        if (!p) return;
+
+        let detailText = '';
+        if (type === 'ml') {
+          p.remainingMl = (Number(p.remainingMl) || 0) + qty;
+          detailText = `+${qty} ml adicionados ao frasco original${note ? ' (' + note + ')' : ''}`;
+        } else if (type === '5ml') {
+          p.decants5ml = (Number(p.decants5ml) || 0) + qty;
+          detailText = `+${qty} decant(s) de 5 ml adicionados${note ? ' (' + note + ')' : ''}`;
+        } else if (type === '10ml') {
+          p.decants10ml = (Number(p.decants10ml) || 0) + qty;
+          detailText = `+${qty} decant(s) de 10 ml adicionados${note ? ' (' + note + ')' : ''}`;
+        }
+
+        p.updatedAt = new Date().toISOString();
+        logMovement('Entrada Estoque', `${p.name} (${p.brand})`, detailText);
+        processedCount += 1;
+      });
+
+      if (processedCount === 0) {
+        showToast('Nenhum item válido para adicionar.', 'error');
+        return;
+      }
+
+      persist();
+      closeAddStockModal();
+      renderStock();
+      showToast(`${processedCount} ${processedCount === 1 ? 'entrada registrada' : 'entradas registradas'} no estoque!`);
+    }
+
+    function renderStock() {
+      const q = (document.getElementById('stock-perfume-search')?.value || '').trim().toLowerCase();
+      const list = appState.products.filter(p => {
+        if (!q) return true;
+        return p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+      });
+
+      const perfumesTbody = document.getElementById('stock-perfumes-tbody');
+      if (!list.length) {
+        perfumesTbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-zinc-400 text-xs">Nenhum perfume em estoque.</td></tr>`;
+        return;
+      }
+
+      perfumesTbody.innerHTML = list.map(p => `
+        <tr class="hover:bg-surfaceHover/60">
+          <td class="py-3 px-3">
+            <div class="font-medium text-white">${escapeHTML(p.name)}</div>
+            <div class="text-xs text-zinc-400">${escapeHTML(p.brand)} • ${escapeHTML(p.concentration)}</div>
+          </td>
+          <td class="py-3 px-3 text-right">
+            <input type="number" min="0" step="1" value="${p.remainingMl}" onchange="updateStockField('${p.id}', 'remainingMl', this.value)" class="w-20 text-right bg-carbon border border-zinc-700 rounded px-2 py-1 text-xs font-semibold text-gold-300 focus:outline-none focus:border-gold-500" />
+          </td>
+          <td class="py-3 px-3 text-right">
+            <input type="number" min="0" step="1" value="${p.decants5ml}" onchange="updateStockField('${p.id}', 'decants5ml', this.value)" class="w-16 text-right bg-carbon border border-zinc-700 rounded px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-gold-500" />
+          </td>
+          <td class="py-3 px-3 text-right">
+            <input type="number" min="0" step="1" value="${p.decants10ml}" onchange="updateStockField('${p.id}', 'decants10ml', this.value)" class="w-16 text-right bg-carbon border border-zinc-700 rounded px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-gold-500" />
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <input type="number" min="0" step="0.01" title="Custo 5ml" value="${p.unitCost5ml}" onchange="updateStockField('${p.id}', 'unitCost5ml', this.value)" class="w-16 text-right bg-carbon border border-zinc-700 rounded px-1.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-gold-500" />
+              <span class="text-zinc-500">/</span>
+              <input type="number" min="0" step="0.01" title="Custo 10ml" value="${p.unitCost10ml}" onchange="updateStockField('${p.id}', 'unitCost10ml', this.value)" class="w-16 text-right bg-carbon border border-zinc-700 rounded px-1.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-gold-500" />
+            </div>
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <input type="number" min="0" step="0.01" title="Preço Venda 5ml" value="${p.price5ml}" onchange="updateStockField('${p.id}', 'price5ml', this.value)" class="w-16 text-right bg-carbon border border-zinc-700 rounded px-1.5 py-1 text-xs text-emerald-400 font-semibold focus:outline-none focus:border-gold-500" />
+              <span class="text-zinc-500">/</span>
+              <input type="number" min="0" step="0.01" title="Preço Venda 10ml" value="${p.price10ml}" onchange="updateStockField('${p.id}', 'price10ml', this.value)" class="w-16 text-right bg-carbon border border-zinc-700 rounded px-1.5 py-1 text-xs text-emerald-400 font-semibold focus:outline-none focus:border-gold-500" />
+            </div>
+          </td>
+          <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="openAddStockModal('${p.id}')" class="px-2 py-1 rounded bg-carbon border border-zinc-700 text-xs text-emerald-400 hover:border-emerald-400">+ Estoque</button>
+            <button type="button" onclick="sendCatalogProductToPos('${p.id}')" class="px-2 py-1 rounded gold-btn text-xs">+ Venda</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== 4. FRACIONAMENTO ====================
+    function populateFractionSelects() {
+      const prodSel = document.getElementById('frac-product-id');
+      if (prodSel) {
+        if (!appState.products.length) {
+          prodSel.innerHTML = `<option value="">Cadastre um perfume primeiro</option>`;
+        } else {
+          prodSel.innerHTML = appState.products.map(p =>
+            `<option value="${p.id}">${escapeHTML(p.name)} (${escapeHTML(p.brand)}) — ${p.remainingMl} ml disp.</option>`
+          ).join('');
+        }
+      }
+
+      const supSel = document.getElementById('frac-extra-supply-id');
+      if (supSel) {
+        const extras = appState.supplies.filter(s => s.type === 'Etiqueta' || s.type === 'Embalagem');
+        supSel.innerHTML = `<option value="">Nenhum insumo extra (R$ 0,00)</option>` +
+          extras.map(s => `<option value="${s.id}">${escapeHTML(s.name)} (${s.quantity} un. • ${formatBRL(s.unitCost)})</option>`).join('');
+      }
+    }
+
+    function updateFractionPreview() {
+      const prodId = document.getElementById('frac-product-id')?.value;
+      const sizeMl = Number(document.getElementById('frac-size')?.value) || 5;
+      const qty = Math.max(1, parseInt(document.getElementById('frac-qty')?.value || '1', 10));
+      const extraSupId = document.getElementById('frac-extra-supply-id')?.value;
+
+      const prod = appState.products.find(p => p.id === prodId);
+      const availMl = prod ? (Number(prod.remainingMl) || 0) : 0;
+      const neededMl = sizeMl * qty;
+
+      const bottleType = sizeMl === 10 ? 'Frasco 10ml' : 'Frasco 5ml';
+      const bottleSup = appState.supplies.find(s => s.type === bottleType);
+      const extraSup = appState.supplies.find(s => s.id === extraSupId);
+
+      const costPerMl = prod && prod.originalVolumeMl > 0
+        ? (Number(prod.originalCost) || 0) / Number(prod.originalVolumeMl)
+        : 0;
+      const essenceUnitCost = costPerMl * sizeMl;
+      const bottleUnitCost = bottleSup ? (Number(bottleSup.unitCost) || 0) : 0;
+      const extraUnitCost = extraSup ? (Number(extraSup.unitCost) || 0) : 0;
+
+      const unitCost = Number((essenceUnitCost + bottleUnitCost + extraUnitCost).toFixed(2));
+      const totalCost = Number((unitCost * qty).toFixed(2));
+
+      document.getElementById('frac-avail-ml').textContent = `${availMl} ml (rende até ${Math.floor(availMl / sizeMl)}x de ${sizeMl} ml)`;
+      document.getElementById('frac-needed-ml').textContent = `${neededMl} ml`;
+      document.getElementById('frac-bottles-info').textContent = bottleSup
+        ? `${qty} un. (estoque: ${bottleSup.quantity} un.)`
+        : `${qty} un. (sem controle de frasco vazio)`;
+      document.getElementById('frac-total-cost').textContent = formatBRL(totalCost);
+      document.getElementById('frac-unit-cost').textContent = formatBRL(unitCost);
+    }
+
+    function handleFractionSubmit(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('frac-product-id').value;
+      const sizeMl = Number(document.getElementById('frac-size').value);
+      const qty = Math.max(1, parseInt(document.getElementById('frac-qty').value || '1', 10));
+      const extraSupId = document.getElementById('frac-extra-supply-id').value;
+
+      if (!ALLOWED_SIZES.includes(sizeMl)) {
+        showToast('Apenas decants de 5 ml e 10 ml são permitidos.', 'error');
+        return;
+      }
+
+      const prod = appState.products.find(p => p.id === prodId);
+      if (!prod) {
+        showToast('Selecione um perfume válido.', 'error');
+        return;
+      }
+
+      const neededMl = sizeMl * qty;
+      if ((Number(prod.remainingMl) || 0) < neededMl) {
+        showToast(`Volume insuficiente no frasco original (${prod.remainingMl} ml disponíveis).`, 'error');
+        return;
+      }
+
+      const bottleType = sizeMl === 10 ? 'Frasco 10ml' : 'Frasco 5ml';
+      const bottleSup = appState.supplies.find(s => s.type === bottleType);
+      const extraSup = appState.supplies.find(s => s.id === extraSupId);
+
+      if (bottleSup && (Number(bottleSup.quantity) || 0) >= qty) {
+        bottleSup.quantity -= qty;
+      }
+      if (extraSup && (Number(extraSup.quantity) || 0) >= qty) {
+        extraSup.quantity -= qty;
+      }
+
+      const costPerMl = prod.originalVolumeMl > 0
+        ? (Number(prod.originalCost) || 0) / Number(prod.originalVolumeMl)
+        : 0;
+      const unitCost = Number(((costPerMl * sizeMl) + (bottleSup ? Number(bottleSup.unitCost) : 0) + (extraSup ? Number(extraSup.unitCost) : 0)).toFixed(2));
+      const totalCost = Number((unitCost * qty).toFixed(2));
+
+      prod.remainingMl = Number(prod.remainingMl) - neededMl;
+      if (sizeMl === 5) {
+        prod.decants5ml = (Number(prod.decants5ml) || 0) + qty;
+        prod.unitCost5ml = unitCost;
+        if (!prod.price5ml) prod.price5ml = applyMinDecantPriceRule(unitCost * 2);
+      } else {
+        prod.decants10ml = (Number(prod.decants10ml) || 0) + qty;
+        prod.unitCost10ml = unitCost;
+        if (!prod.price10ml) prod.price10ml = applyMinDecantPriceRule(unitCost * 2);
+      }
+
+      appState.fractions.unshift({
+        id: 'frc-' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        productId: prod.id,
+        productName: `${prod.name} (${prod.brand})`,
+        sizeMl,
+        qty,
+        consumedMl: neededMl,
+        totalCost,
+        unitCost
+      });
+
+      logMovement('Fracionamento', `${prod.name} — ${sizeMl} ml`, `+${qty} decants produzidos (-${neededMl} ml do frasco)`);
+      persist();
+      populateFractionSelects();
+      updateFractionPreview();
+      renderFractionHistory();
+      showToast(`${qty} decant(s) de ${sizeMl} ml produzidos e prontos para venda!`);
+    }
+
+    function renderFractionHistory() {
+      const container = document.getElementById('fraction-history-list');
+      if (!container) return;
+      if (!appState.fractions.length) {
+        container.innerHTML = `<p class="text-zinc-400">Nenhum fracionamento registrado ainda.</p>`;
+        return;
+      }
+      container.innerHTML = appState.fractions.slice(0, 25).map(f => `
+        <div class="bg-carbon border border-zinc-800 rounded-lg p-3 space-y-1">
+          <div class="flex justify-between font-medium text-white">
+            <span>${escapeHTML(f.productName)}</span>
+            <span class="text-gold-400">${f.qty}x ${f.sizeMl} ml</span>
+          </div>
+          <div class="flex justify-between text-zinc-400">
+            <span>${escapeHTML(f.date)} • -${f.consumedMl} ml</span>
+            <span>Custo un.: ${formatBRL(f.unitCost)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 5. VENDAS (PDV) & RECIBOS ====================
+    function populatePosClients() {
+      const sel = document.getElementById('pos-client-id');
+      if (!sel) return;
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">Consumidor Final (Avulso)</option>` +
+        appState.clients.map(c =>
+          `<option value="${c.id}">${escapeHTML(c.name)} ${c.phone ? '(' + escapeHTML(c.phone) + ')' : ''}</option>`
+        ).join('');
+      if (currentVal && appState.clients.some(c => c.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function getAvailableStockForKit(kit) {
+      if (!kit || !Array.isArray(kit.items) || !kit.items.length) return 0;
+      let minKits = Infinity;
+      for (const it of kit.items) {
+        const p = appState.products.find(x => x.id === it.productId);
+        if (!p) return 0;
+        const avail = Number(it.sizeMl) === 10 ? (Number(p.decants10ml) || 0) : (Number(p.decants5ml) || 0);
+        const possible = Math.floor(avail / (Number(it.qty) || 1));
+        if (possible < minKits) minKits = possible;
+      }
+      return minKits === Infinity ? 0 : minKits;
+    }
+
+    function getPosCatalogItems() {
+      const items = [];
+      appState.products.forEach(p => {
+        if ((Number(p.decants5ml) || 0) > 0) {
+          items.push({
+            key: `decant:${p.id}:5`,
+            kind: 'decant',
+            productId: p.id,
+            sizeMl: 5,
+            name: `${p.name} (${p.brand}) — 5 ml`,
+            stock: Number(p.decants5ml) || 0,
+            unitPrice: Number(p.price5ml) || 0,
+            unitCost: Number(p.unitCost5ml) || 0
+          });
+        }
+        if ((Number(p.decants10ml) || 0) > 0) {
+          items.push({
+            key: `decant:${p.id}:10`,
+            kind: 'decant',
+            productId: p.id,
+            sizeMl: 10,
+            name: `${p.name} (${p.brand}) — 10 ml`,
+            stock: Number(p.decants10ml) || 0,
+            unitPrice: Number(p.price10ml) || 0,
+            unitCost: Number(p.unitCost10ml) || 0
+          });
+        }
+      });
+
+      appState.kits.forEach(k => {
+        const avail = getAvailableStockForKit(k);
+        if (avail > 0) {
+          items.push({
+            key: `kit:${k.id}`,
+            kind: 'kit',
+            kitId: k.id,
+            name: `Kit: ${k.name}`,
+            stock: avail,
+            unitPrice: Number(k.price) || 0,
+            unitCost: calculateKitRealCost(k)
+          });
+        }
+      });
+      return items;
+    }
+
+    function renderPosCatalog() {
+      const q = (document.getElementById('pos-search')?.value || '').trim().toLowerCase();
+      const catalog = getPosCatalogItems().filter(it => !q || it.name.toLowerCase().includes(q));
+      const grid = document.getElementById('pos-catalog-grid');
+      if (!grid) return;
+
+      if (!catalog.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-zinc-400 bg-carbon border border-zinc-800 rounded-xl p-6 text-center">Nenhum decant de 5 ml / 10 ml ou kit disponível em estoque. Cadastre ou fracione um perfume primeiro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = catalog.map(it => `
+        <div class="bg-carbon border border-zinc-800 hover:border-borderGold rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition-colors">
+          <div>
+            <div class="text-xs font-semibold text-white leading-snug">${escapeHTML(it.name)}</div>
+            <div class="text-[11px] text-zinc-400 mt-1">Estoque pronto: <strong class="text-gold-300">${it.stock} un.</strong></div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80">
+            <span class="text-sm font-bold text-gold-400">${formatBRL(it.unitPrice)}</span>
+            <button type="button" onclick="addToCart('${it.key}')" class="gold-btn px-3 py-1.5 rounded-lg text-xs">+ Adicionar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(itemKey) {
+      const catalog = getPosCatalogItems();
+      const item = catalog.find(x => x.key === itemKey);
+      if (!item || item.stock <= 0) {
+        showToast('Item sem estoque disponível.', 'error');
+        return;
+      }
+
+      const existing = cart.find(c => c.key === itemKey);
+      if (existing) {
+        if (existing.qty + 1 > item.stock) {
+          showToast(`Quantidade máxima em estoque atingida (${item.stock} un.).`, 'error');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      renderPosCart();
+    }
+
+    function updateCartItemQty(index, delta) {
+      const item = cart[index];
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        const fresh = getPosCatalogItems().find(x => x.key === item.key);
+        const maxStock = fresh ? fresh.stock : item.stock;
+        if (nextQty > maxStock) {
+          showToast(`Estoque insuficiente (máx. ${maxStock} un.).`, 'error');
+          return;
+        }
+        item.qty = nextQty;
+      }
+      renderPosCart();
+    }
+
+    function updateCartItemPrice(index, rawPrice) {
+      if (!cart[index]) return;
+      cart[index].unitPrice = Math.max(0, Number(rawPrice) || 0);
+      renderPosCartTotals();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderPosCart();
+    }
+
+    function getPaymentFeePercent(paymentMethod) {
+      if (paymentMethod === 'Pix') return Number(appState.settings.feePix) || 0;
+      if (paymentMethod === 'Cartão de Crédito') return Number(appState.settings.feeCredit) || 0;
+      return Number(appState.settings.feeOther) || 0;
+    }
+
+    function renderPosCart() {
+      const container = document.getElementById('pos-cart-items');
+      if (!container) return;
+      if (!cart.length) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 py-4 text-center">Nenhum item adicionado ao carrinho.</p>`;
+      } else {
+        container.innerHTML = cart.map((c, idx) => `
+          <div class="bg-carbon border border-zinc-800 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="font-medium text-white truncate">${escapeHTML(c.name)}</div>
+              <div class="flex items-center gap-1.5 mt-1 text-zinc-400">
+                <span>Un. R$:</span>
+                <input type="number" step="0.01" min="0" value="${c.unitPrice}" onchange="updateCartItemPrice(${idx}, this.value)" class="w-20 bg-surface border border-zinc-700 rounded px-1.5 py-0.5 text-xs text-gold-300 font-semibold focus:outline-none focus:border-gold-500" />
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 rounded bg-surface border border-zinc-700 text-zinc-300 hover:text-white">-</button>
+              <span class="w-5 text-center font-semibold text-white">${c.qty}</span>
+              <button type="button" onclick="updateCartItemQty(${idx}, 1)" class="w-6 h-6 rounded bg-surface border border-zinc-700 text-zinc-300 hover:text-white">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      renderPosCartTotals();
+    }
+
+    function renderPosCartTotals() {
+      const subtotal = cart.reduce((acc, c) => acc + ((Number(c.unitPrice) || 0) * (Number(c.qty) || 0)), 0);
+      const cogs = cart.reduce((acc, c) => acc + ((Number(c.unitCost) || 0) * (Number(c.qty) || 0)), 0);
+      const discount = Math.max(0, Number(document.getElementById('pos-discount')?.value) || 0);
+      const shippingMode = document.getElementById('pos-shipping-mode')?.value || 'Sem Frete (Retirada)';
+      const shipping = shippingMode === 'Sem Frete (Retirada)'
+        ? 0
+        : Math.max(0, Number(document.getElementById('pos-shipping')?.value) || 0);
+      const payment = document.getElementById('pos-payment')?.value || 'Pix';
+
+      const total = Math.max(0, subtotal - discount + shipping);
+      const feePercent = getPaymentFeePercent(payment);
+      const fee = Number(((total * feePercent) / 100).toFixed(2));
+      const profit = total - cogs - fee;
+
+      document.getElementById('pos-subtotal').textContent = formatBRL(subtotal);
+      const shipSumEl = document.getElementById('pos-shipping-summary');
+      if (shipSumEl) {
+        shipSumEl.textContent = shipping > 0 ? `${formatBRL(shipping)} (${shippingMode})` : 'R$ 0,00 (Retirada)';
+      }
+      document.getElementById('pos-fee').textContent = `${formatBRL(fee)} (${feePercent}%)`;
+      document.getElementById('pos-total').textContent = formatBRL(total);
+      const profitEl = document.getElementById('pos-profit');
+      profitEl.textContent = formatBRL(profit);
+      profitEl.className = `font-medium ${profit >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+    }
+
+    function handleShippingModeChange() {
+      const mode = document.getElementById('pos-shipping-mode')?.value || 'Sem Frete (Retirada)';
+      const wrapper = document.getElementById('pos-shipping-value-wrapper');
+      const input = document.getElementById('pos-shipping');
+      if (!wrapper || !input) return;
+
+      if (mode === 'Sem Frete (Retirada)') {
+        wrapper.classList.add('hidden');
+        input.value = '0';
+      } else {
+        wrapper.classList.remove('hidden');
+        if ((Number(input.value) || 0) <= 0) {
+          if (mode === 'Motoboy / Entrega Local') input.value = '12.00';
+          else if (mode === 'Correios PAC') input.value = '22.90';
+          else if (mode === 'Correios SEDEX') input.value = '34.90';
+          else input.value = '15.00';
+        }
+        input.focus();
+      }
+      renderPosCartTotals();
+    }
+
+    function confirmSale() {
+      if (!cart.length) {
+        showToast('Adicione pelo menos um decant ou kit ao carrinho.', 'error');
+        return;
+      }
+
+      // Validação rigorosa de estoque antes de efetivar baixa
+      const freshCatalog = getPosCatalogItems();
+      for (const item of cart) {
+        const fresh = freshCatalog.find(x => x.key === item.key);
+        if (!fresh || fresh.stock < item.qty) {
+          showToast(`Estoque insuficiente para "${item.name}".`, 'error');
+          return;
+        }
+      }
+
+      // Baixa de estoque somente após confirmar a venda
+      for (const item of cart) {
+        if (item.kind === 'decant') {
+          const p = appState.products.find(x => x.id === item.productId);
+          if (p) {
+            if (item.sizeMl === 10) p.decants10ml -= item.qty;
+            else p.decants5ml -= item.qty;
+            logMovement('Venda', item.name, `Baixa de ${item.qty} un. na venda`);
+          }
+        } else if (item.kind === 'kit') {
+          const kit = appState.kits.find(k => k.id === item.kitId);
+          if (kit) {
+            kit.items.forEach(sub => {
+              const p = appState.products.find(x => x.id === sub.productId);
+              if (p) {
+                const totalSubQty = (Number(sub.qty) || 1) * item.qty;
+                if (Number(sub.sizeMl) === 10) p.decants10ml -= totalSubQty;
+                else p.decants5ml -= totalSubQty;
+              }
+            });
+            logMovement('Venda Kit', item.name, `Baixa de ${item.qty} kit(s) na venda`);
+          }
+        }
+      }
+
+      const clientId = document.getElementById('pos-client-id').value;
+      const clientObj = appState.clients.find(c => c.id === clientId);
+      const clientName = clientObj ? clientObj.name : 'Consumidor Final';
+
+      const subtotal = Number(cart.reduce((acc, c) => acc + ((Number(c.unitPrice) || 0) * c.qty), 0).toFixed(2));
+      const cogs = Number(cart.reduce((acc, c) => acc + ((Number(c.unitCost) || 0) * c.qty), 0).toFixed(2));
+      const discount = Math.max(0, Number(document.getElementById('pos-discount').value) || 0);
+      const shippingMode = document.getElementById('pos-shipping-mode')?.value || 'Sem Frete (Retirada)';
+      const shipping = shippingMode === 'Sem Frete (Retirada)'
+        ? 0
+        : Math.max(0, Number(document.getElementById('pos-shipping').value) || 0);
+      const channel = document.getElementById('pos-channel').value;
+      const paymentMethod = document.getElementById('pos-payment').value;
+
+      const total = Number(Math.max(0, subtotal - discount + shipping).toFixed(2));
+      const fee = Number(((total * getPaymentFeePercent(paymentMethod)) / 100).toFixed(2));
+      const netProfit = Number((total - cogs - fee).toFixed(2));
+
+      const saleId = 'VND-' + String(appState.sales.length + 1).padStart(4, '0');
+      const today = new Date().toISOString().slice(0, 10);
+
+      const saleRecord = {
+        id: saleId,
+        date: today,
+        clientId: clientId || '',
+        clientName,
+        channel,
+        paymentMethod,
+        shippingMode,
+        items: cart.map(c => ({
+          key: c.key,
+          kind: c.kind,
+          productId: c.productId || null,
+          kitId: c.kitId || null,
+          sizeMl: c.sizeMl || null,
+          name: c.name,
+          qty: c.qty,
+          unitPrice: c.unitPrice,
+          unitCost: c.unitCost
+        })),
+        subtotal,
+        discount,
+        shipping,
+        fee,
+        cogs,
+        total,
+        netProfit
+      };
+
+      appState.sales.unshift(saleRecord);
+      appState.financeEntries.unshift({
+        id: 'fin-' + Date.now(),
+        date: today,
+        description: `Venda ${saleId} — ${clientName}`,
+        type: 'Venda',
+        status: 'Pago',
+        amount: total,
+        refSaleId: saleId
+      });
+
+      cart = [];
+      document.getElementById('pos-discount').value = '0';
+      document.getElementById('pos-shipping-mode').value = 'Sem Frete (Retirada)';
+      document.getElementById('pos-shipping').value = '0';
+      document.getElementById('pos-shipping-value-wrapper')?.classList.add('hidden');
+
+      persist();
+      renderPosCatalog();
+      renderPosCart();
+      renderSalesHistory();
+
+      lastCompletedSaleId = saleId;
+      const banner = document.getElementById('sale-completed-banner');
+      const infoEl = document.getElementById('sale-completed-info');
+      if (banner && infoEl) {
+        infoEl.textContent = `${saleId} • ${clientName} • Total: ${formatBRL(total)}`;
+        banner.classList.remove('hidden');
+      }
+      showToast(`Venda ${saleId} concluída! Clique em "Gerar / Ver Recibo da Venda" para emitir o comprovante.`);
+    }
+
+    function openLastCompletedReceipt() {
+      if (!lastCompletedSaleId) return;
+      openReceiptModal(lastCompletedSaleId);
+    }
+
+    function hideSaleCompletedBanner() {
+      document.getElementById('sale-completed-banner')?.classList.add('hidden');
+    }
+
+    function cancelAndRevertSale(saleId) {
+      const idx = appState.sales.findIndex(s => s.id === saleId);
+      if (idx === -1) return;
+      const sale = appState.sales[idx];
+
+      (sale.items || []).forEach(it => {
+        if (it.kind === 'decant') {
+          const p = appState.products.find(x => x.id === it.productId);
+          if (p) {
+            if (it.sizeMl === 10) p.decants10ml += it.qty;
+            else p.decants5ml += it.qty;
+          }
+        } else if (it.kind === 'kit') {
+          const kit = appState.kits.find(k => k.id === it.kitId);
+          if (kit) {
+            kit.items.forEach(sub => {
+              const p = appState.products.find(x => x.id === sub.productId);
+              if (p) {
+                const totalSubQty = (Number(sub.qty) || 1) * it.qty;
+                if (Number(sub.sizeMl) === 10) p.decants10ml += totalSubQty;
+                else p.decants5ml += totalSubQty;
+              }
+            });
+          }
+        }
+      });
+
+      appState.sales.splice(idx, 1);
+      appState.financeEntries = appState.financeEntries.filter(f => f.refSaleId !== saleId);
+      logMovement('Estorno Venda', saleId, 'Venda cancelada e itens devolvidos ao estoque');
+      persist();
+      renderPosCatalog();
+      renderSalesHistory();
+      showToast(`Venda ${saleId} estornada e estoque devolvido.`);
+    }
+
+    function renderSalesHistory() {
+      const q = (document.getElementById('sales-history-search')?.value || '').trim().toLowerCase();
+      const list = appState.sales.filter(s => {
+        if (!q) return true;
+        return (
+          s.id.toLowerCase().includes(q) ||
+          (s.clientName || '').toLowerCase().includes(q) ||
+          (s.paymentMethod || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('sales-history-tbody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-zinc-400 text-xs">Nenhuma venda registrada ainda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => `
+        <tr class="hover:bg-surfaceHover/60">
+          <td class="py-3 px-3 font-semibold text-gold-300">${escapeHTML(s.id)}</td>
+          <td class="py-3 px-3 text-xs text-zinc-300">${escapeHTML(s.date)}</td>
+          <td class="py-3 px-3 text-white">${escapeHTML(s.clientName)}</td>
+          <td class="py-3 px-3 text-xs text-zinc-400">${escapeHTML(s.paymentMethod)} • ${escapeHTML(s.channel)}</td>
+          <td class="py-3 px-3 text-right font-semibold text-white">${formatBRL(s.total)}</td>
+          <td class="py-3 px-3 text-right font-semibold ${s.netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}">${formatBRL(s.netProfit)}</td>
+          <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+            <button type="button" onclick="openReceiptModal('${s.id}')" class="text-xs text-gold-400 hover:underline">Recibo</button>
+            <button type="button" onclick="cancelAndRevertSale('${s.id}')" class="text-xs text-red-400 hover:underline">Estornar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== RECIBOS DE VENDA ====================
+    function buildReceiptPlainText(sale) {
+      const company = appState.settings.companyName || 'GRIFE DECANTS';
+      const contact = appState.settings.contact || '';
+      const shipLabel = sale.shippingMode && sale.shippingMode !== 'Sem Frete (Retirada)'
+        ? `Frete (${sale.shippingMode}): +${formatBRL(sale.shipping)}`
+        : (sale.shipping > 0 ? `Frete: +${formatBRL(sale.shipping)}` : '');
+      const lines = [
+        `==============================`,
+        `${company}`,
+        contact ? `${contact}` : '',
+        `RECIBO DE VENDA: ${sale.id}`,
+        `Data: ${sale.date}`,
+        `Cliente: ${sale.clientName || 'Consumidor Final'}`,
+        `Canal: ${sale.channel} | Pagamento: ${sale.paymentMethod}`,
+        `------------------------------`,
+        ...(sale.items || []).map(it =>
+          `${it.qty}x ${it.name} — ${formatBRL((Number(it.unitPrice) || 0) * (Number(it.qty) || 0))}`
+        ),
+        `------------------------------`,
+        `Subtotal: ${formatBRL(sale.subtotal)}`,
+        sale.discount > 0 ? `Desconto: -${formatBRL(sale.discount)}` : '',
+        shipLabel,
+        `TOTAL PAGO: ${formatBRL(sale.total)}`,
+        `==============================`,
+        `Obrigado pela preferência!`
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+
+    function openReceiptModal(saleId) {
+      const sale = appState.sales.find(s => s.id === saleId);
+      if (!sale) {
+        showToast('Venda não encontrada para emissão de recibo.', 'error');
+        return;
+      }
+      activeReceiptSaleId = sale.id;
+      document.getElementById('receipt-code').textContent = `${sale.id} • ${sale.date} • ${sale.paymentMethod}`;
+
+      const itemsHtml = (sale.items || []).map(it => `
+        <div class="flex justify-between py-1 border-b border-zinc-800/70">
+          <span>${it.qty}x ${escapeHTML(it.name)}</span>
+          <span class="font-medium text-white">${formatBRL((Number(it.unitPrice) || 0) * (Number(it.qty) || 0))}</span>
+        </div>
+      `).join('');
+
+      const shipModalHtml = (sale.shipping > 0 || (sale.shippingMode && sale.shippingMode !== 'Sem Frete (Retirada)'))
+        ? `<div class="flex justify-between text-zinc-300"><span>Frete (${escapeHTML(sale.shippingMode || 'Entrega')}):</span><span>+${formatBRL(sale.shipping)}</span></div>`
+        : '';
+
+      document.getElementById('receipt-content').innerHTML = `
+        <div class="bg-carbon border border-zinc-800 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between text-zinc-400">
+            <span>Empresa:</span>
+            <strong class="text-gold-300">${escapeHTML(appState.settings.companyName || 'GRIFE DECANTS')}</strong>
+          </div>
+          <div class="flex justify-between text-zinc-400">
+            <span>Cliente:</span>
+            <strong class="text-white">${escapeHTML(sale.clientName || 'Consumidor Final')}</strong>
+          </div>
+          <div class="flex justify-between text-zinc-400">
+            <span>Canal / Pagamento:</span>
+            <span>${escapeHTML(sale.channel)} • ${escapeHTML(sale.paymentMethod)}</span>
+          </div>
+          <div class="pt-2 border-t border-zinc-800 space-y-1">${itemsHtml}</div>
+          <div class="pt-2 space-y-1">
+            <div class="flex justify-between text-zinc-400"><span>Subtotal:</span><span>${formatBRL(sale.subtotal)}</span></div>
+            ${sale.discount > 0 ? `<div class="flex justify-between text-bronze-300"><span>Desconto:</span><span>-${formatBRL(sale.discount)}</span></div>` : ''}
+            ${shipModalHtml}
+            <div class="flex justify-between text-sm font-bold text-gold-400 pt-1.5 border-t border-zinc-800">
+              <span>Total Pago:</span>
+              <span>${formatBRL(sale.total)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyReceiptText() {
+      const sale = appState.sales.find(s => s.id === activeReceiptSaleId);
+      if (!sale) return;
+      const text = buildReceiptPlainText(sale);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Recibo copiado para colar no WhatsApp!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadReceiptFile() {
+      const sale = appState.sales.find(s => s.id === activeReceiptSaleId);
+      if (!sale) return;
+      const shipRowHtml = (sale.shipping > 0 || (sale.shippingMode && sale.shippingMode !== 'Sem Frete (Retirada)'))
+        ? `<div class="row"><span>Frete (${escapeHTML(sale.shippingMode || 'Entrega')}):</span><span>+${formatBRL(sale.shipping)}</span></div>`
+        : '';
+      const htmlDoc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recibo ${escapeHTML(sale.id)}</title><style>body{font-family:Arial,sans-serif;max-width:440px;margin:24px auto;padding:20px;border:1px solid #ccc;color:#111}h2{margin:0 0 4px}hr{border:none;border-top:1px dashed #999;margin:12px 0}.row{display:flex;justify-content:space-between;margin:4px 0;font-size:13px}.total{font-weight:bold;font-size:16px}</style></head><body><h2>${escapeHTML(appState.settings.companyName || 'GRIFE DECANTS')}</h2><div style="font-size:12px;color:#555">${escapeHTML(appState.settings.contact || '')}</div><hr><div class="row"><span>Recibo:</span><strong>${escapeHTML(sale.id)}</strong></div><div class="row"><span>Data:</span><span>${escapeHTML(sale.date)}</span></div><div class="row"><span>Cliente:</span><span>${escapeHTML(sale.clientName)}</span></div><div class="row"><span>Pagamento:</span><span>${escapeHTML(sale.paymentMethod)}</span></div><hr>${(sale.items || []).map(it => `<div class="row"><span>${it.qty}x ${escapeHTML(it.name)}</span><span>${formatBRL((Number(it.unitPrice) || 0) * (Number(it.qty) || 0))}</span></div>`).join('')}<hr><div class="row"><span>Subtotal:</span><span>${formatBRL(sale.subtotal)}</span></div>${sale.discount > 0 ? `<div class="row"><span>Desconto:</span><span>-${formatBRL(sale.discount)}</span></div>` : ''}${shipRowHtml}<div class="row total"><span>TOTAL PAGO:</span><span>${formatBRL(sale.total)}</span></div></body></html>`;
+      triggerDownload(`recibo-${sale.id.toLowerCase()}.html`, htmlDoc, 'text/html;charset=utf-8');
+      showToast(`Arquivo recibo-${sale.id.toLowerCase()}.html baixado.`);
+    }
+
+    function printReceipt() {
+      const sale = appState.sales.find(s => s.id === activeReceiptSaleId);
+      if (!sale) return;
+      const printArea = document.getElementById('print-receipt-area');
+      printArea.innerHTML = `<pre style="font-family:monospace;font-size:13px;white-space:pre-wrap;">${escapeHTML(buildReceiptPlainText(sale))}</pre>`;
+      window.print();
+    }
+
+    // ==================== 6. CLIENTES ====================
+    function handleClientSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('cli-id').value;
+      const name = document.getElementById('cli-name').value.trim();
+      const phone = document.getElementById('cli-phone').value.trim();
+      const contact = document.getElementById('cli-contact').value.trim();
+      const notes = document.getElementById('cli-notes').value.trim();
+
+      if (id) {
+        const idx = appState.clients.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          appState.clients[idx] = { ...appState.clients[idx], name, phone, contact, notes, updatedAt: new Date().toISOString() };
+        }
+        showToast('Cliente atualizado.');
+      } else {
+        appState.clients.unshift({
+          id: 'cli-' + Date.now(),
+          name,
+          phone,
+          contact,
+          notes,
+          updatedAt: new Date().toISOString()
+        });
+        showToast('Cliente cadastrado e já disponível no PDV!');
+      }
+
+      persist();
+      resetClientForm();
+      renderClients();
+      populatePosClients();
+    }
+
+    function editClient(id) {
+      const c = appState.clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cli-id').value = c.id;
+      document.getElementById('cli-name').value = c.name;
+      document.getElementById('cli-phone').value = c.phone;
+      document.getElementById('cli-contact').value = c.contact || '';
+      document.getElementById('cli-notes').value = c.notes || '';
+      document.getElementById('client-form-title').textContent = `Editando: ${c.name}`;
+      document.getElementById('client-cancel-btn').classList.remove('hidden');
+    }
+
+    function resetClientForm() {
+      document.getElementById('client-form').reset();
+      document.getElementById('cli-id').value = '';
+      document.getElementById('client-form-title').textContent = 'Cadastrar Cliente';
+      document.getElementById('client-cancel-btn').classList.add('hidden');
+    }
+
+    function deleteClient(id) {
+      appState.clients = appState.clients.filter(c => c.id !== id);
+      persist();
+      renderClients();
+      populatePosClients();
+      showToast('Cliente removido.');
+    }
+
+    function showClientHistory(clientId) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const sales = appState.sales.filter(s => s.clientId === clientId);
+      const card = document.getElementById('client-history-card');
+      document.getElementById('client-history-title').textContent = `Histórico de Compras — ${c.name}`;
+      document.getElementById('client-history-subtitle').textContent = `${c.phone} ${c.notes ? '• ' + c.notes : ''}`;
+
+      const body = document.getElementById('client-history-body');
+      if (!sales.length) {
+        body.innerHTML = `<p class="text-xs text-zinc-400">Nenhuma compra registrada para este cliente ainda.</p>`;
+      } else {
+        body.innerHTML = sales.map(s => `
+          <div class="bg-carbon border border-zinc-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <strong class="text-gold-300">${escapeHTML(s.id)}</strong> • ${escapeHTML(s.date)} (${escapeHTML(s.paymentMethod)})
+              <div class="text-zinc-400 mt-0.5">${(s.items || []).map(i => `${i.qty}x ${escapeHTML(i.name)}`).join(', ')}</div>
+            </div>
+            <div class="font-bold text-white">${formatBRL(s.total)}</div>
+          </div>
+        `).join('');
+      }
+      card.classList.remove('hidden');
+    }
+
+    function renderClients() {
+      const q = (document.getElementById('client-search')?.value || '').trim().toLowerCase();
+      const list = appState.clients.filter(c => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.contact || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('clients-tbody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-zinc-400 text-xs">Nenhum cliente cadastrado ainda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(c => {
+        const clientSales = appState.sales.filter(s => s.clientId === c.id);
+        const totalSpent = clientSales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+        return `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-3 px-3">
+              <div class="font-medium text-white">${escapeHTML(c.name)}</div>
+              ${c.notes ? `<div class="text-[11px] text-zinc-400">${escapeHTML(c.notes)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-xs text-zinc-300">${escapeHTML(c.phone)}<br><span class="text-zinc-500">${escapeHTML(c.contact || '')}</span></td>
+            <td class="py-3 px-3 text-right text-xs text-zinc-300">${clientSales.length}</td>
+            <td class="py-3 px-3 text-right font-semibold text-gold-400">${formatBRL(totalSpent)}</td>
+            <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" onclick="showClientHistory('${c.id}')" class="text-xs text-gold-300 hover:underline">Histórico</button>
+              <button type="button" onclick="editClient('${c.id}')" class="text-xs text-zinc-300 hover:underline">Editar</button>
+              <button type="button" onclick="deleteClient('${c.id}')" class="text-xs text-red-400 hover:underline">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 7. KITS PERSONALIZADOS ====================
+    function populateKitProductSelect() {
+      const sel = document.getElementById('kit-item-product');
+      if (!sel) return;
+      if (!appState.products.length) {
+        sel.innerHTML = `<option value="">Cadastre um perfume primeiro</option>`;
+        return;
+      }
+      sel.innerHTML = appState.products.map(p =>
+        `<option value="${p.id}">${escapeHTML(p.name)} (${escapeHTML(p.brand)})</option>`
+      ).join('');
+    }
+
+    function addItemToKitDraft() {
+      const productId = document.getElementById('kit-item-product')?.value;
+      const sizeMl = Number(document.getElementById('kit-item-size')?.value) || 5;
+      const qty = Math.max(1, parseInt(document.getElementById('kit-item-qty')?.value || '1', 10));
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) {
+        showToast('Selecione um perfume válido.', 'error');
+        return;
+      }
+
+      const existing = kitDraftItems.find(i => i.productId === productId && i.sizeMl === sizeMl);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        kitDraftItems.push({
+          productId,
+          productName: `${prod.name} (${prod.brand})`,
+          sizeMl,
+          qty
+        });
+      }
+      renderKitDraft();
+    }
+
+    function removeKitDraftItem(idx) {
+      kitDraftItems.splice(idx, 1);
+      renderKitDraft();
+    }
+
+    function calculateKitRealCost(kit) {
+      const itemsCost = (kit.items || []).reduce((acc, it) => {
+        const p = appState.products.find(x => x.id === it.productId);
+        if (!p) return acc;
+        const unit = Number(it.sizeMl) === 10 ? (Number(p.unitCost10ml) || 0) : (Number(p.unitCost5ml) || 0);
+        return acc + (unit * (Number(it.qty) || 1));
+      }, 0);
+      return Number((itemsCost + (Number(kit.packagingCost) || 0)).toFixed(2));
+    }
+
+    function renderKitDraft() {
+      const box = document.getElementById('kit-draft-items');
+      if (!box) return;
+      if (!kitDraftItems.length) {
+        box.innerHTML = `<div class="text-zinc-500">Nenhum decant incluído no kit ainda.</div>`;
+      } else {
+        box.innerHTML = kitDraftItems.map((it, idx) => `
+          <div class="bg-carbon border border-zinc-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+            <span>${it.qty}x ${escapeHTML(it.productName)} (${it.sizeMl} ml)</span>
+            <button type="button" onclick="removeKitDraftItem(${idx})" class="text-red-400 hover:underline">Remover</button>
+          </div>
+        `).join('');
+      }
+      updateKitSummary();
+    }
+
+    function updateKitSummary() {
+      const packagingCost = Math.max(0, Number(document.getElementById('kit-packaging-cost')?.value) || 0);
+      const price = Math.max(0, Number(document.getElementById('kit-price')?.value) || 0);
+      const cost = calculateKitRealCost({ items: kitDraftItems, packagingCost });
+      const profit = price - cost;
+      document.getElementById('kit-total-cost').textContent = formatBRL(cost);
+      const profEl = document.getElementById('kit-estimated-profit');
+      profEl.textContent = formatBRL(profit);
+      profEl.className = `font-semibold ${profit >= 0 ? 'text-gold-400' : 'text-red-400'}`;
+    }
+
+    function handleKitSubmit(e) {
+      e.preventDefault();
+      if (!kitDraftItems.length) {
+        showToast('Inclua pelo menos um decant de 5 ml ou 10 ml no kit.', 'error');
+        return;
+      }
+      const name = document.getElementById('kit-name').value.trim();
+      const packagingCost = Math.max(0, Number(document.getElementById('kit-packaging-cost').value) || 0);
+      const price = Math.max(0, Number(document.getElementById('kit-price').value) || 0);
+
+      appState.kits.unshift({
+        id: 'kit-' + Date.now(),
+        name,
+        items: [...kitDraftItems],
+        packagingCost,
+        price,
+        updatedAt: new Date().toISOString()
+      });
+
+      kitDraftItems = [];
+      document.getElementById('kit-form').reset();
+      persist();
+      renderKitDraft();
+      renderKitsList();
+      showToast('Kit personalizado salvo com sucesso!');
+    }
+
+    function deleteKit(id) {
+      appState.kits = appState.kits.filter(k => k.id !== id);
+      persist();
+      renderKitsList();
+      showToast('Kit excluído.');
+    }
+
+    function renderKitsList() {
+      const listEl = document.getElementById('kits-list');
+      if (!listEl) return;
+      if (!appState.kits.length) {
+        listEl.innerHTML = `<div class="col-span-full text-xs text-zinc-400 bg-carbon border border-zinc-800 rounded-xl p-5">Nenhum kit personalizado cadastrado ainda.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.kits.map(k => {
+        const cost = calculateKitRealCost(k);
+        const profit = (Number(k.price) || 0) - cost;
+        const avail = getAvailableStockForKit(k);
+        return `
+          <div class="bg-carbon border border-zinc-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-semibold text-white">${escapeHTML(k.name)}</h4>
+                <span class="${avail > 0 ? 'gold-badge' : 'bronze-badge'} text-[11px] px-2 py-0.5 rounded-full shrink-0">${avail} disp.</span>
+              </div>
+              <ul class="mt-2 space-y-1 text-xs text-zinc-400">
+                ${(k.items || []).map(i => `<li>• ${i.qty}x ${escapeHTML(i.productName)} (${i.sizeMl} ml)</li>`).join('')}
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-zinc-800 text-xs space-y-1">
+              <div class="flex justify-between text-zinc-400"><span>Custo real:</span><span class="text-white">${formatBRL(cost)}</span></div>
+              <div class="flex justify-between text-zinc-400"><span>Venda / Lucro:</span><span class="text-gold-400 font-semibold">${formatBRL(k.price)} (${formatBRL(profit)})</span></div>
+              <div class="pt-2 flex justify-end gap-2">
+                ${avail > 0 ? `<button type="button" onclick="navigateTo('vendas'); addToCart('kit:${k.id}');" class="gold-btn px-2.5 py-1 rounded text-xs">+ Vender</button>` : ''}
+                <button type="button" onclick="deleteKit('${k.id}')" class="text-red-400 hover:underline px-2 py-1">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 8. FINANCEIRO ====================
+    function handleFinanceSubmit(e) {
+      e.preventDefault();
+      const description = document.getElementById('fin-desc').value.trim();
+      const type = document.getElementById('fin-type').value;
+      const status = document.getElementById('fin-status').value;
+      const amount = Number(document.getElementById('fin-amount').value);
+      const date = document.getElementById('fin-date').value;
+
+      appState.financeEntries.unshift({
+        id: 'fin-' + Date.now(),
+        date,
+        description,
+        type,
+        status,
+        amount,
+        updatedAt: new Date().toISOString()
+      });
+
+      persist();
+      document.getElementById('finance-form').reset();
+      document.getElementById('fin-date').value = new Date().toISOString().slice(0, 10);
+      renderFinance();
+      showToast('Lançamento financeiro registrado.');
+    }
+
+    function toggleFinanceStatus(id) {
+      const entry = appState.financeEntries.find(e => e.id === id);
+      if (!entry) return;
+      entry.status = entry.status === 'Pago' ? 'Pendente' : 'Pago';
+      persist();
+      renderFinance();
+      showToast(`Status alterado para ${entry.status}.`);
+    }
+
+    function deleteFinanceEntry(id) {
+      const entry = appState.financeEntries.find(e => e.id === id);
+      if (!entry) return;
+      if (entry.refSaleId) {
+        showToast('Vendas devem ser estornadas na aba 5. Vendas (PDV).', 'error');
+        return;
+      }
+      appState.financeEntries = appState.financeEntries.filter(e => e.id !== id);
+      persist();
+      renderFinance();
+      showToast('Lançamento removido.');
+    }
+
+    function renderFinance() {
+      const dateInput = document.getElementById('fin-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      const fin = calculateFinancialSummary();
+      document.getElementById('fin-receitas').textContent = formatBRL(fin.totalRevenue);
+      document.getElementById('fin-despesas').textContent = formatBRL(fin.expensesPaid);
+      document.getElementById('fin-a-receber').textContent = formatBRL(fin.pendingReceivables);
+      document.getElementById('fin-lucro-liquido').textContent = formatBRL(fin.netProfit);
+
+      const typeFilter = document.getElementById('fin-filter-type')?.value || '';
+      const monthFilter = document.getElementById('fin-filter-month')?.value || '';
+
+      const list = appState.financeEntries.filter(e => {
+        if (typeFilter && e.type !== typeFilter) return false;
+        if (monthFilter && !(e.date || '').startsWith(monthFilter)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('finance-tbody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-zinc-400 text-xs">Nenhuma movimentação financeira encontrada.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(e => {
+        const isInflow = e.type === 'Venda' || e.type === 'Receita Extra' || e.type === 'Conta a Receber';
+        return `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-3 px-3 text-xs text-zinc-300">${escapeHTML(e.date)}</td>
+            <td class="py-3 px-3 text-white">${escapeHTML(e.description)}</td>
+            <td class="py-3 px-3 text-xs text-zinc-400">${escapeHTML(e.type)}</td>
+            <td class="py-3 px-3">
+              <span class="${e.status === 'Pago' ? 'gold-badge' : 'bronze-badge'} text-[11px] px-2 py-0.5 rounded-full">${escapeHTML(e.status)}</span>
+            </td>
+            <td class="py-3 px-3 text-right font-semibold ${isInflow ? 'text-emerald-400' : 'text-bronze-300'}">${isInflow ? '+' : '-'}${formatBRL(e.amount)}</td>
+            <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+              ${!e.refSaleId ? `<button type="button" onclick="toggleFinanceStatus('${e.id}')" class="text-xs text-gold-300 hover:underline">Alterar Status</button>` : ''}
+              ${!e.refSaleId ? `<button type="button" onclick="deleteFinanceEntry('${e.id}')" class="text-xs text-red-400 hover:underline">Excluir</button>` : '<span class="text-[11px] text-zinc-500">Automático PDV</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 9. RELATÓRIOS & PDF LIMPO ====================
+    function getPerfumeStatsForReports() {
+      const map = {};
+      appState.products.forEach(p => {
+        map[p.id] = {
+          id: p.id,
+          name: `${p.name} (${p.brand})`,
+          soldQty: 0,
+          stockQty: (Number(p.decants5ml) || 0) + (Number(p.decants10ml) || 0),
+          remainingMl: Number(p.remainingMl) || 0,
+          revenue: 0,
+          profit: 0
+        };
+      });
+
+      appState.sales.forEach(s => {
+        (s.items || []).forEach(it => {
+          if (it.kind === 'decant' && map[it.productId]) {
+            const rev = (Number(it.unitPrice) || 0) * (Number(it.qty) || 0);
+            const cost = (Number(it.unitCost) || 0) * (Number(it.qty) || 0);
+            map[it.productId].soldQty += Number(it.qty) || 0;
+            map[it.productId].revenue += rev;
+            map[it.productId].profit += (rev - cost);
+          }
+        });
+      });
+
+      return Object.values(map).sort((a, b) => b.revenue - a.revenue);
+    }
+
+    function renderReports() {
+      const fin = calculateFinancialSummary();
+      const perfumeStats = getPerfumeStatsForReports();
+      const totalDecantsSold = perfumeStats.reduce((acc, p) => acc + p.soldQty, 0);
+
+      document.getElementById('rep-kpi-faturamento').textContent = formatBRL(fin.totalRevenue);
+      document.getElementById('rep-kpi-lucro').textContent = formatBRL(fin.netProfit);
+      document.getElementById('rep-kpi-despesas').textContent = formatBRL(fin.expensesPaid);
+      document.getElementById('rep-kpi-qtd-total').textContent = `${totalDecantsSold} un.`;
+
+      const perfTbody = document.getElementById('report-perfumes-tbody');
+      if (!perfumeStats.length) {
+        perfTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-zinc-400 text-xs">Nenhum perfume cadastrado ainda.</td></tr>`;
+      } else {
+        perfTbody.innerHTML = perfumeStats.map(p => `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-2.5 px-3 text-white font-medium">${escapeHTML(p.name)}</td>
+            <td class="py-2.5 px-3 text-right text-zinc-300">${p.soldQty} un.</td>
+            <td class="py-2.5 px-3 text-right text-xs text-zinc-400">${p.stockQty} un. (${p.remainingMl}ml)</td>
+            <td class="py-2.5 px-3 text-right text-white font-semibold">${formatBRL(p.revenue)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${p.profit >= 0 ? 'text-emerald-400' : 'text-red-400'}">${formatBRL(p.profit)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Vendas por canal
+      const channels = {};
+      appState.sales.forEach(s => {
+        const ch = s.channel || 'Direto';
+        if (!channels[ch]) channels[ch] = { count: 0, revenue: 0 };
+        channels[ch].count += 1;
+        channels[ch].revenue += Number(s.total) || 0;
+      });
+
+      const chTbody = document.getElementById('report-channels-tbody');
+      const chKeys = Object.keys(channels);
+      if (!chKeys.length) {
+        chTbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-zinc-400 text-xs">Nenhuma venda registrada por canal.</td></tr>`;
+      } else {
+        chTbody.innerHTML = chKeys.map(ch => `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-2.5 px-3 text-white">${escapeHTML(ch)}</td>
+            <td class="py-2.5 px-3 text-right text-zinc-300">${channels[ch].count}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-gold-400">${formatBRL(channels[ch].revenue)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Movimentações de estoque
+      const q = (document.getElementById('movements-search')?.value || '').trim().toLowerCase();
+      const movs = appState.movements.filter(m => {
+        if (!q) return true;
+        return (
+          (m.type || '').toLowerCase().includes(q) ||
+          (m.item || '').toLowerCase().includes(q) ||
+          (m.detail || '').toLowerCase().includes(q)
+        );
+      });
+
+      const movTbody = document.getElementById('movements-tbody');
+      if (!movs.length) {
+        movTbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-zinc-400 text-xs">Nenhuma movimentação registrada.</td></tr>`;
+      } else {
+        movTbody.innerHTML = movs.slice(0, 50).map(m => `
+          <tr class="hover:bg-surfaceHover/60">
+            <td class="py-2.5 px-3 text-xs text-zinc-400">${escapeHTML(m.timestamp)}</td>
+            <td class="py-2.5 px-3"><span class="gold-badge text-[11px] px-2 py-0.5 rounded-full">${escapeHTML(m.type)}</span></td>
+            <td class="py-2.5 px-3 text-white font-medium">${escapeHTML(m.item)}</td>
+            <td class="py-2.5 px-3 text-xs text-zinc-300">${escapeHTML(m.detail)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function requestClearMovements() {
+      if (!appState.movements.length) {
+        showToast('O histórico de movimentações já está vazio.', 'error');
+        return;
+      }
+      document.getElementById('clear-movements-confirm-bar')?.classList.remove('hidden');
+    }
+
+    function cancelClearMovements() {
+      document.getElementById('clear-movements-confirm-bar')?.classList.add('hidden');
+    }
+
+    function confirmClearMovements() {
+      appState.movements = [];
+      cancelClearMovements();
+      persist();
+      renderReports();
+      showToast('Histórico de movimentações excluído com sucesso.');
+    }
+
+    function generateCleanJavaPdfReport() {
+      const fin = calculateFinancialSummary();
+      const perfumeStats = getPerfumeStatsForReports();
+      const company = escapeHTML(appState.settings.companyName || 'GRIFE DECANTS');
+      const nowStr = new Date().toLocaleString('pt-BR');
+
+      const rowsHtml = perfumeStats.length
+        ? perfumeStats.map(p => `
+          <tr>
+            <td>${escapeHTML(p.name)}</td>
+            <td style="text-align:right">${p.soldQty} un.</td>
+            <td style="text-align:right">${p.stockQty} un. (${p.remainingMl} ml)</td>
+            <td style="text-align:right">${formatBRL(p.revenue)}</td>
+            <td style="text-align:right">${formatBRL(p.profit)}</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:#666">Nenhum perfume cadastrado.</td></tr>`;
+
+      const reportHtml = `
+        <div style="font-family:'Segoe UI',Arial,sans-serif;color:#111;max-width:800px;margin:0 auto;padding:16px;">
+          <div style="border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+              <h1 style="margin:0;font-size:20px;letter-spacing:0.5px;">${company} — RELATÓRIO GERENCIAL</h1>
+              <div style="font-size:12px;color:#555;">Controle Consolidado de Faturamento, Lucro, Despesas e Estoque</div>
+            </div>
+            <div style="font-size:11px;color:#444;">Emitido em: ${escapeHTML(nowStr)}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:12px;">
+            <tr>
+              <td style="border:1px solid #ccc;padding:8px;"><strong>Faturamento Total</strong><br><span style="font-size:15px;">${formatBRL(fin.totalRevenue)}</span></td>
+              <td style="border:1px solid #ccc;padding:8px;"><strong>Lucro Líquido Real</strong><br><span style="font-size:15px;">${formatBRL(fin.netProfit)}</span></td>
+              <td style="border:1px solid #ccc;padding:8px;"><strong>Despesas Pagas</strong><br><span style="font-size:15px;">${formatBRL(fin.expensesPaid)}</span></td>
+              <td style="border:1px solid #ccc;padding:8px;"><strong>Pedidos Confirmados</strong><br><span style="font-size:15px;">${appState.sales.length}</span></td>
+            </tr>
+          </table>
+
+          <h2 style="font-size:14px;margin:0 0 8px 0;border-bottom:1px solid #ccc;padding-bottom:4px;">Desempenho e Saldo por Perfume</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="background:#f3f4f6;">
+                <th style="border:1px solid #ccc;padding:6px;text-align:left;">Perfume</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:right;">Vendidos</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:right;">Estoque Atual</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:right;">Faturamento</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:right;">Lucro Real</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      const printArea = document.getElementById('print-receipt-area');
+      printArea.innerHTML = reportHtml;
+      window.print();
+    }
+
+    // ==================== 10. CONFIGURAÇÕES, BACKUP & PWA ====================
+    function loadSettingsForm() {
+      const s = appState.settings;
+      document.getElementById('cfg-company').value = s.companyName || 'GRIFE DECANTS';
+      document.getElementById('cfg-user').value = s.userName || 'Gestor Principal';
+      document.getElementById('cfg-contact').value = s.contact || '';
+      document.getElementById('cfg-margin').value = s.targetMargin ?? 100;
+      document.getElementById('cfg-fee-pix').value = s.feePix ?? 0;
+      document.getElementById('cfg-fee-credit').value = s.feeCredit ?? 3.99;
+      document.getElementById('cfg-fee-other').value = s.feeOther ?? 1.99;
+      document.getElementById('cfg-min-ml').value = s.minMlAlert ?? 25;
+      document.getElementById('cfg-min-decants').value = s.minDecantAlert ?? 5;
+      const ruleChk = document.getElementById('cfg-min-price-rule');
+      if (ruleChk) ruleChk.checked = s.enableMinPriceRule !== false;
+    }
+
+    function handleSettingsSubmit(e) {
+      e.preventDefault();
+      appState.settings = {
+        ...appState.settings,
+        companyName: document.getElementById('cfg-company').value.trim() || 'GRIFE DECANTS',
+        userName: document.getElementById('cfg-user').value.trim() || 'Gestor Principal',
+        contact: document.getElementById('cfg-contact').value.trim(),
+        targetMargin: Number(document.getElementById('cfg-margin').value) || 100,
+        enableMinPriceRule: document.getElementById('cfg-min-price-rule')?.checked !== false,
+        minPriceThreshold: 25.00,
+        minPriceFloor: 29.90,
+        feePix: Number(document.getElementById('cfg-fee-pix').value) || 0,
+        feeCredit: Number(document.getElementById('cfg-fee-credit').value) || 0,
+        feeOther: Number(document.getElementById('cfg-fee-other').value) || 0,
+        minMlAlert: Number(document.getElementById('cfg-min-ml').value) || 25,
+        minDecantAlert: Number(document.getElementById('cfg-min-decants').value) || 5
+      };
+      persist();
+      syncHeaderAndSidebar();
+      showToast('Configurações salvas com sucesso.');
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackup() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const stamp = new Date().toISOString().slice(0, 10);
+      triggerDownload(`backup-grife-decants-${stamp}.json`, jsonStr, 'application/json');
+      showToast('Backup JSON exportado!');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.settings) {
+            throw new Error('Formato de backup inválido.');
+          }
+          appState = {
+            ...createInitialState(),
+            ...parsed
+          };
+          persist();
+          renderCurrentView();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Erro ao restaurar backup: arquivo inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadPwaBundleFile(fileType) {
+      if (fileType === 'manifest.json') {
+        const manifestObj = {
+          name: appState.settings.companyName || 'GRIFE DECANTS — ERP',
+          short_name: 'GRIFE DECANTS',
+          start_url: './index.html',
+          display: 'standalone',
+          background_color: '#09090b',
+          theme_color: '#09090b',
+          icons: [
+            {
+              src: 'https://placehold.co/192x192/09090b/d4af37?text=GD',
+              sizes: '192x192',
+              type: 'image/png'
+            },
+            {
+              src: 'https://placehold.co/512x512/09090b/d4af37?text=GD',
+              sizes: '512x512',
+              type: 'image/png'
+            }
+          ]
+        };
+        triggerDownload('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/json');
+        showToast('manifest.json baixado.');
+      } else if (fileType === 'sw.js') {
+        const swCode = `const CACHE_NAME = 'grife-decants-erp-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+});`;
+        triggerDownload('sw.js', swCode, 'application/javascript');
+        showToast('sw.js baixado.');
+      } else if (fileType === 'index.html') {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        triggerDownload('index.html', fullHtml, 'text/html;charset=utf-8');
+        showToast('index.html pronto para Git/hospedagem baixado.');
+      }
+    }
+
+    function resetDemoData() {
+      appState = createInitialState();
+      cart = [];
+      kitDraftItems = [];
+      persist();
+      renderCurrentView();
+      showToast('Sistema reiniciado para o estado inicial zerado.');
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    window.addEventListener('load', function () {
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      navigateTo('dashboard');
+    });
+  </script>
+</body>
+</html>
